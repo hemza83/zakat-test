@@ -50,7 +50,7 @@
       })
       .catch(function () {
         button.disabled = false;
-        show("Sorry, that did not go through. Please try again in a moment.");
+        show("Sorry, that did not go through. Please try again later.");
       });
   });
 })();

@@ -7,7 +7,7 @@ window.SITE = {
   // Kit (email list). Public form number only. No secret key belongs in this file.
   kit: {
     waitlistFormId: "10420708",
-    waitlistTagId: "",
+    waitlistTagId: "28115791",
     countryFieldName: "country"
   }
 };
