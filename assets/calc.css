@@ -40,3 +40,10 @@ input[type=text]{width:100%;height:48px;border:1px solid var(--field);border-rad
 .msg.error{margin-top:-4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .choice .amt small{white-space:normal;max-width:136px;margin-left:auto}
+.tag.out{color:var(--amber-ink);background:var(--amber-bg)}
+.choice small a{color:var(--green)}
+.choice small.nonamed{color:var(--amber-ink);font-weight:600}
+.follow{margin:0;font-size:15px;line-height:22px;font-weight:600;border-left:3px solid var(--green);padding-left:12px}
+.confirm{border:1.5px solid var(--amber-ink);background:var(--amber-bg);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.confirm p{margin:0;font-size:14px;line-height:21px;color:var(--ink)}
+.choice .amt{flex:none}

@@ -109,6 +109,17 @@
       '<div class="money unit"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-entry="' + id + '" data-rerender="1" value="' + esc(state.entries[id]) + '"><span>%</span></div>' +
       (hint ? '<div class="hint">' + esc(hint) + '</div>' : '') + '</div>';
   }
+  var pending = null; // an out-of-school opinion waiting for the visitor to confirm
+  function outside(opt) {
+    return !!(opt.schools && state.school !== "none" && opt.schools.indexOf(state.school) < 0);
+  }
+  // Who holds an opinion, with its link, or a plain label when no named scholar was found.
+  function heldBy(opt) {
+    var h = "";
+    if (opt.heldBy) h += '<small>Held by: ' + (opt.link ? '<a href="' + esc(opt.link) + '" target="_blank" rel="noopener noreferrer">' + esc(opt.heldBy) + '</a>' : esc(opt.heldBy)) + '</small>';
+    if (opt.noNamedScholar) h += '<small class="nonamed">No named scholar found</small>';
+    return h;
+  }
   // The amount column of one opinion on a switch.
   function amtHTML(ruleId, o) {
     var opt = RULES.rules[ruleId].options.filter(function (x) { return x.id === o.id; })[0];
@@ -125,11 +136,16 @@
     ENGINE.alternatives(RULES, input, id).forEach(function (o) {
       var opt = rule.options.filter(function (x) { return x.id === o.id; })[0];
       h += '<label class="choice' + (o.chosen ? " on" : "") + '"><input type="radio" name="sw-' + id + '" data-switch="' + id + '" value="' + o.id + '"' + (o.chosen ? " checked" : "") + '>' +
-        '<span><b>' + esc(o.label) + (o.start ? '<span class="tag">Starting choice</span>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') +
-        (opt.source ? '<small><a href="' + esc(opt.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(opt.source.name) + '</a></small>' : '') + '</span>' +
+        '<span><b>' + esc(o.label) + (o.start ? '<span class="tag">Starting choice</span>' : '') + (outside(opt) ? '<span class="tag out">Outside your school</span>' : '') + '</b>' +
+        (o.note ? '<small>' + esc(o.note) + '</small>' : '') + heldBy(opt) + '</span>' +
         '<span class="amt">' + amtHTML(id, o) + '</span></label>';
     });
     h += '</div>';
+    if (pending && pending.rule === id) {
+      var school = RULES.schools.filter(function (x) { return x.id === state.school; })[0].label;
+      h += '<div class="confirm" role="alert"><p>This opinion is outside the ' + esc(school) + ' school you chose. Apply it only if it is the ruling of the scholar you follow.</p>' +
+        '<div class="nav"><button type="button" class="btn outline" data-cancel="1" style="flex:1">Keep my school\u2019s</button><button type="button" class="btn" data-confirm="1">Apply it</button></div></div>';
+    }
     var chosen = rule.options.filter(function (x) { return x.id === chosenId; })[0];
     if (id === "longTermShares" && chosenId === "own") h += percentField("sharesOwnPct", "Your own percentage", "The share of each company\u2019s value held as cash, money owed to it and stock for sale.");
     if (chosen.takeOff) {
@@ -320,7 +336,8 @@
       if (e.loans.some(function (l) { return n(l.capital12) || n(l.monthPayment) || n(l.balance); })) show.push("longTermDebt");
       show.push("nisab", "year");
 
-      h += '<h2>The other opinions</h2><p class="help">Each switch shows what your zakat would be under that opinion. Tap one to change your result.</p>';
+      h += '<h2>The other opinions</h2><p class="follow">Choose the opinion of the scholar or body you follow, not the smallest amount.</p>' +
+        '<p class="help">Each switch shows what your zakat would be under that opinion.</p>';
       show.forEach(function (id) { h += switchGroup(id); });
       if (ENGINE.num(e.owedDoubtful)) h += '<p class="help">Doubtful money owed to you (' + money(ENGINE.num(e.owedDoubtful)) + ') is left out. Pay zakat on it when it is received.</p>';
 
@@ -331,6 +348,7 @@
 
   // ---------- behaviour ----------
   function render(keepScroll) {
+    if (!keepScroll) pending = null;
     document.getElementById("pill").textContent = state.country === "UK" ? "United Kingdom" : state.country === "US" ? "United States" : "US and UK";
     app.innerHTML = screens[STEPS[state.step]]();
     if (!keepScroll) window.scrollTo(0, 0);
@@ -408,7 +426,9 @@
     } else if (t.dataset.entry) {
       state.entries[t.dataset.entry] = t.value; save(); refreshSoon();
     } else if (t.dataset.switch) {
-      state.choices[t.dataset.switch] = t.value; save(); render(true);
+      var picked = RULES.rules[t.dataset.switch].options.filter(function (x) { return x.id === t.value; })[0];
+      if (outside(picked)) { pending = { rule: t.dataset.switch, option: t.value }; render(true); return; }
+      pending = null; state.choices[t.dataset.switch] = t.value; save(); render(true);
     }
   });
   app.addEventListener("click", function (ev) {
@@ -419,6 +439,10 @@
       state.step = Math.min(state.step + 1, STEPS.length - 1); save(); render();
     } else if (t.id === "back") {
       state.step = STEPS[state.step] === "result" ? 0 : Math.max(0, state.step - 1); save(); render();
+    } else if (t.dataset.confirm && pending) {
+      state.choices[pending.rule] = pending.option; pending = null; save(); render(true);
+    } else if (t.dataset.cancel) {
+      pending = null; render(true);
     } else if (t.dataset.add) {
       state.entries[t.dataset.add].push({ balance: "", open: "" }); save(); render(true);
     } else if (t.dataset.remove) {
