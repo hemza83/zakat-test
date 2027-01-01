@@ -116,7 +116,7 @@
   // Who holds an opinion, with its link, or a plain label when no named scholar was found.
   function heldBy(opt) {
     var h = "";
-    if (opt.heldBy) h += '<small>Held by: ' + (opt.link ? '<a href="' + esc(opt.link) + '" target="_blank" rel="noopener noreferrer">' + esc(opt.heldBy) + '</a>' : esc(opt.heldBy)) + '</small>';
+    if (opt.heldBy) h += '<small>' + esc(opt.heldBy) + '</small>';
     if (opt.noNamedScholar) h += '<small class="nonamed">No named scholar found</small>';
     return h;
   }
@@ -196,11 +196,15 @@
     if (rule.status === "signed" && rule.signedBy) return '<span class="chip">Signed by ' + esc(rule.signedBy) + '</span>';
     return "";
   }
+  // One closed "Sources" line per switch. The links show only when it is tapped.
   function sources(rule) {
-    if (!rule.sources || !rule.sources.length) return "";
-    return '<p class="src">Sources: ' + rule.sources.map(function (s) {
-      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.name) + '</a>';
-    }).join(", ") + '</p>';
+    var list = (rule.sources || []).slice(), seen = {};
+    list.forEach(function (x) { seen[x.url] = 1; });
+    rule.options.forEach(function (o) { if (o.link && !seen[o.link]) { seen[o.link] = 1; list.push({ name: o.heldBy || o.label, url: o.link }); } });
+    if (!list.length) return "";
+    return '<details class="src"><summary>Sources</summary><ul>' + list.map(function (x) {
+      return '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.name) + '</a></li>';
+    }).join("") + '</ul></details>';
   }
 
   // ---------- screens ----------

@@ -64,9 +64,9 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "count", heldBy: "Hanafi school, Joe Bradford. IslamQA prefers this view", link: "https://islamqa.info/en/answers/59866", schools: ["hanafi"],
+          { id: "count", heldBy: "Hanafi school", link: "https://islamqa.info/en/answers/59866", schools: ["hanafi"],
             label: "Counted" },
-          { id: "exempt", heldBy: "Maliki, Shafi\u2019i and Hanbali schools, MUIS", link: "https://www.muis.gov.sg/officeofthemufti/Fatwa/Zakat-On-Gold-Jewellery", schools: ["maliki", "shafii", "hanbali"],
+          { id: "exempt", heldBy: "Maliki, Shafi\u2019i and Hanbali schools", link: "https://www.muis.gov.sg/officeofthemufti/Fatwa/Zakat-On-Gold-Jewellery", schools: ["maliki", "shafii", "hanbali"],
             label: "Exempt" }
         ],
         start: { none: "count", hanafi: "count", maliki: "exempt", shafii: "exempt", hanbali: "exempt" },
@@ -107,9 +107,9 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "now", heldBy: "IIFA, when the debtor is able to pay", link: "https://iifa-aifi.org/en/32192.html",
+          { id: "now", heldBy: "IIFA", link: "https://iifa-aifi.org/en/32192.html",
             label: "Count it now" },
-          { id: "onReceipt", heldBy: "Hanafi school, as described by SeekersGuidance", link: "https://seekersguidance.org/answers/hanafi-fiqh/which-debts-affect-zakat-for-both-debtor-and-creditor/",
+          { id: "onReceipt", heldBy: "Hanafi school", link: "https://seekersguidance.org/answers/hanafi-fiqh/which-debts-affect-zakat-for-both-debtor-and-creditor/",
             label: "Count it when received", note: "Then pay for the past years when it arrives" }
         ],
         start: "now",
@@ -141,7 +141,7 @@
         options: [
           { id: "deduct", heldBy: "NZF, Hanafi school", link: "https://nzf.org.uk/knowledge-categories/deductible-liabilities",
             label: "Take them off" },
-          { id: "keep", heldBy: "Shafi\u2019i school, as described by IslamQA", link: "https://islamqa.info/en/answers/120371",
+          { id: "keep", heldBy: "Shafi\u2019i school", link: "https://islamqa.info/en/answers/120371",
             label: "Do not take them off" }
         ],
         start: "deduct",
@@ -161,11 +161,11 @@
         options: [
           { id: "twelveMonths", heldBy: "NZF", link: "https://nzf.org.uk/knowledge-categories/deductible-liabilities",
             label: "Capital due in the next 12 months", note: "Never interest" },
-          { id: "nothing", heldBy: "Shafi\u2019i school and modern Saudi scholars. An older Fiqh Council answer for a mortgage", link: "https://islamqa.info/en/answers/120371",
+          { id: "nothing", heldBy: "Shafi\u2019i school, modern Saudi scholars", link: "https://islamqa.info/en/answers/120371",
             label: "Nothing" },
           { id: "oneMonth", heldBy: "Joe Bradford", link: "https://joebradford.net/zakat-on-assets-a-quick-review/",
             label: "One month\u2019s payment" },
-          { id: "fullBalance", heldBy: "Classical Hanafi texts, as described by SeekersGuidance", link: "https://seekersguidance.org/answers/hanafi-fiqh/which-debts-affect-zakat-for-both-debtor-and-creditor/",
+          { id: "fullBalance", heldBy: "Classical Hanafi texts", link: "https://seekersguidance.org/answers/hanafi-fiqh/which-debts-affect-zakat-for-both-debtor-and-creditor/",
             label: "Full balance" }
         ],
         start: "twelveMonths",
@@ -189,9 +189,9 @@
             label: "30% of market value", percent: 30 },
           { id: "p25", heldBy: "NZF", link: "https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/",
             label: "25% of market value", percent: 25 },
-          { id: "own", heldBy: "AAOIFI, IFG, Joe Bradford", link: "https://www.islamicfinanceguru.com/articles/how-to-deal-with-zakat-on-your-investments",
+          { id: "own", heldBy: "AAOIFI, IFG", link: "https://www.islamicfinanceguru.com/articles/how-to-deal-with-zakat-on-your-investments",
             label: "Your own percentage", note: "Worked out from the company or fund accounts" },
-          { id: "full", heldBy: "An older Fiqh Council answer leans to this", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
+          { id: "full", heldBy: "Older Fiqh Council answer", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
             label: "Full market value", percent: 100 }
         ],
         start: { byCountry: { US: "p30", UK: "p25" } },
@@ -266,9 +266,9 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "nothing", heldBy: "AMJA, Dr Main Khalid Al-Qudah, 2010", link: "https://www.amjaonline.org/fatwa/en/83282/zakat-on-stock-options",
+          { id: "nothing", heldBy: "AMJA", link: "https://www.amjaonline.org/fatwa/en/83282/zakat-on-stock-options",
             label: "Nothing", percent: 0 },
-          { id: "gain", heldBy: "Offered as the cautious view", noNamedScholar: true,
+          { id: "gain", noNamedScholar: true,
             label: "Count the gain", percent: 100, note: "Market price minus your price" }
         ],
         start: "nothing",
@@ -283,13 +283,13 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "share", heldBy: "Fiqh Council, first method. The 30% is an estimate of the zakatable share", link: "https://fiqhcouncil.org/zakah-on-retirement-funds/",
+          { id: "share", heldBy: "Fiqh Council", link: "https://fiqhcouncil.org/zakah-on-retirement-funds/",
             label: "30% of the balance", percent: 30, note: "No tax or penalty taken off" },
-          { id: "nothing", heldBy: "Joe Bradford, reported by LaunchGood", link: "https://blog.launchgood.com/posts/do-i-owe-zakat-on-my-401k",
+          { id: "nothing", heldBy: "Joe Bradford", link: "https://blog.launchgood.com/posts/do-i-owe-zakat-on-my-401k",
             label: "Nothing until it can be withdrawn freely", percent: 0 },
-          { id: "minusTaxPenalty", heldBy: "AMJA. Fiqh Council, second method", link: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan",
+          { id: "minusTaxPenalty", heldBy: "AMJA, Fiqh Council", link: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan",
             label: "Balance minus tax and penalty", takeOff: ["tax", "penalty"] },
-          { id: "full", heldBy: "An older Fiqh Council answer leans to this", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
+          { id: "full", heldBy: "Older Fiqh Council answer", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
             label: "Full balance", percent: 100 }
         ],
         start: "share",
@@ -308,11 +308,11 @@
         signedBy: "",
         basis: "Set by the owner on 31 December 2026",
         options: [
-          { id: "share", heldBy: "Set by the site owner", noNamedScholar: true,
+          { id: "share", noNamedScholar: true,
             label: "30% of the balance", percent: 30 },
           { id: "minusTax", heldBy: "AMJA", link: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan",
             label: "Balance minus tax", takeOff: ["tax"], note: "No penalty applies" },
-          { id: "full", heldBy: "An older Fiqh Council answer leans to this", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
+          { id: "full", heldBy: "Older Fiqh Council answer", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
             label: "Full balance", percent: 100 }
         ],
         start: "share",
@@ -354,7 +354,7 @@
         signedBy: "",
         basis: "Set by the owner on 31 December 2026",
         options: [
-          { id: "p25", heldBy: "Set by the site owner", noNamedScholar: true,
+          { id: "p25", noNamedScholar: true,
             label: "25% of the pot", percent: 25 },
           { id: "p40", heldBy: "IFG", link: "https://www.islamicfinanceguru.com/articles/how-to-deal-with-zakat-on-your-investments",
             label: "40% of the pot", percent: 40 },
@@ -385,7 +385,7 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "gold", heldBy: "Most bodies outside the Hanafi school, and some Hanafi scholars",
+          { id: "gold", heldBy: "Most bodies, some Hanafi scholars",
             label: "Gold nisab", note: "85 g of gold" },
           { id: "silver", heldBy: "Many Hanafi scholars", link: "https://islamqa.org/hanafi/askimam/11190/which-nisaab-of-zakaat-to-use/",
             label: "Silver nisab", note: "595 g of silver" }
@@ -404,9 +404,9 @@
         status: "pending",
         signedBy: "",
         options: [
-          { id: "lunar", heldBy: "The classical rule. NZF advises it", link: "https://nzf.org.uk/knowledge/can-a-solar-year-be-used-for-zakat-calculation/",
+          { id: "lunar", heldBy: "Classical rule, NZF", link: "https://nzf.org.uk/knowledge/can-a-solar-year-be-used-for-zakat-calculation/",
             label: "Lunar year at 2.5%" },
-          { id: "solar", heldBy: "AAOIFI allows it", link: "https://islamicmarkets.com/publications/zakah-scope-of-standard",
+          { id: "solar", heldBy: "AAOIFI", link: "https://islamicmarkets.com/publications/zakah-scope-of-standard",
             label: "Solar year at 2.577%" }
         ],
         start: "lunar",
