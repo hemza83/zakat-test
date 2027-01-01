@@ -6,7 +6,7 @@ window.SITE = {
   appName: "[APP NAME]",
   // Kit (email list). Public form number only. No secret key belongs in this file.
   kit: {
-    waitlistFormId: "",
+    waitlistFormId: "10420708",
     waitlistTagId: "",
     countryFieldName: "country"
   }
