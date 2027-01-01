@@ -117,7 +117,6 @@
   function heldBy(opt) {
     var h = "";
     if (opt.heldBy) h += '<small>' + esc(opt.heldBy) + '</small>';
-    if (opt.noNamedScholar) h += '<small class="nonamed">No named scholar found</small>';
     return h;
   }
   // The amount column of one opinion on a switch.

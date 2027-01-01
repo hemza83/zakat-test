@@ -13,7 +13,8 @@
 //   start      the starting choice. Either one option id, a choice per school,
 //              or { byCountry: { US: ..., UK: ... } }.
 //   heldBy     on an option: who holds that opinion. link: where the visitor can read it.
-//   noNamedScholar  on an option: true when no named scholar was found for it.
+//   noNamedScholar  on an option: true when no named scholar was found for it. Not shown to visitors.
+//                   It is a note for the reviewing scholar, who should confirm or remove that option.
 //   schools    on an option: the schools that hold it. Other schools see "Outside your school".
 //   percent    on an option: the share of the value that is counted under that opinion.
 //   sources    links shown to the visitor
