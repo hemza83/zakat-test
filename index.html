@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[APP NAME]: zakat on your pension, employer shares and mortgage</title>
+<meta name="description" content="A free zakat calculator for salaried Muslims in the US and UK, with every scholarly opinion shown.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<main class="page">
+<div class="top">
+<a class="brand" href="./">[APP NAME]</a>
+<span class="pill">US and UK</span>
+</div>
+<h1>Zakat on your pension, employer shares and mortgage, with every opinion shown.</h1>
+<p class="lead">A free calculator for salaried Muslims in the US and UK. You see the starting choice, the other scholarly opinions, and the money each one gives.</p>
+<div class="stack">
+<a class="btn" href="calculator/">Calculate now</a>
+<a class="btn outline" href="#waiting-list">Join the waiting list</a>
+</div>
+<div class="card">
+<div class="card-head"><span>Example: 401(k) balance</span><strong class="num">$200,000</strong></div>
+<ul class="rows">
+<li><span>Count 30% of the balance</span><span class="num">$1,500</span></li>
+<li><span>Nothing until withdrawable</span><span class="num">$0</span></li>
+<li><span>Balance minus tax and penalty</span><span class="num">$3,500</span></li>
+<li><span>Full balance</span><span class="num">$5,000</span></li>
+</ul>
+<div class="card-foot">Same account, four opinions. You choose, and each one links to its source.</div>
+</div>
+<div class="points">
+<div class="point">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5D4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+<div><b>Every opinion, with its source</b><span>Each disputed question shows the money difference before you decide.</span></div>
+</div>
+<div class="point">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5D4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+<div><b>Your figures stay on your device</b><span>No login, no bank linking, no payment. Nothing you type is sent to us.</span></div>
+</div>
+<div class="point">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5D4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>
+<div><b>Honest about what is checked</b><span>Any disputed rule a scholar has not yet signed is labelled "pending scholar review".</span></div>
+</div>
+</div>
+<section class="box" id="waiting-list" aria-labelledby="wl-title">
+<h2 id="wl-title">Join the waiting list</h2>
+<form id="waitlist-form" class="stack" novalidate>
+<div class="field">
+<label for="wl-email">Email address</label>
+<input id="wl-email" name="email_address" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+</div>
+<div class="field">
+<label for="wl-country">Which country are you in? (optional)</label>
+<select id="wl-country" name="country">
+<option value="">Prefer not to say</option>
+<option value="United States">United States</option>
+<option value="United Kingdom">United Kingdom</option>
+<option value="Other">Another country</option>
+</select>
+</div>
+<p id="wl-msg" class="msg error" role="alert" hidden></p>
+<button class="btn" type="submit">Join</button>
+<p class="hint">We ask for nothing else.</p>
+</form>
+<div id="wl-done" class="done" tabindex="-1" hidden>
+<h2>Thank you. You are on the list.</h2>
+<p>We will email you when the full version is ready, and for nothing else.</p>
+</div>
+</section>
+<footer class="foot">
+<div>An aid to your own calculation, not a ruling.</div>
+<div>Four Sunni schools only.</div>
+</footer>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/waitlist.js"></script>
+</body>
+</html>

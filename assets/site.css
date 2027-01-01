@@ -1,0 +1,51 @@
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#14213D;--muted:#56607A;--line:#E3E7EE;--field:#C5CCD8;--soft:#F5F7FA;--green:#0B5D4B;--green-dark:#084437;--green-soft:#E8F3EF;--amber-bg:#FFF4D9;--amber-ink:#6B4500;--error:#A32020}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/24px Inter,system-ui,sans-serif}
+a{color:var(--green)}a:hover{color:var(--green-dark)}
+.page{max-width:440px;margin:0 auto;padding:20px 24px 32px;display:flex;flex-direction:column;gap:24px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.brand{font:700 18px "Space Grotesk",Inter,sans-serif;color:var(--green);text-decoration:none}
+.pill{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+h1{margin:0;font:600 28px/34px "Space Grotesk",Inter,sans-serif;letter-spacing:-.3px}
+h2{margin:0;font:600 18px/24px "Space Grotesk",Inter,sans-serif}
+.lead{margin:0;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 16px;border-radius:10px;border:0;background:var(--green);color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--green-dark);color:#fff}
+.btn.outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn.outline:hover{background:var(--green-soft);color:var(--green-dark)}
+.btn[disabled]{opacity:.6;cursor:default}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card-head,.card-foot{padding:12px 16px;background:var(--soft);font-size:13px;line-height:18px;color:var(--muted)}
+.card-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.card-head strong{color:var(--ink);font-weight:600}
+.card-foot{border-top:1px solid var(--line)}
+.rows{padding:4px 16px;margin:0;list-style:none}
+.rows li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows li:last-child{border-bottom:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.rows .num{font-size:16px}
+.points{display:flex;flex-direction:column;gap:16px}
+.point{display:flex;gap:12px}
+.point svg{flex:none;margin-top:2px}
+.point b{display:block;font-weight:600;font-size:15px;line-height:22px}
+.point span{display:block;font-size:14px;line-height:21px;color:var(--muted)}
+.box{background:var(--soft);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+label,.hint{font-size:14px;line-height:20px;color:var(--muted)}
+input[type=email],select{width:100%;height:48px;border:1px solid var(--field);border-radius:10px;padding:0 14px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff}
+input:focus-visible,select:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #7FB8A8;outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px}
+.msg{margin:0;font-size:14px;line-height:20px}
+.msg.error{color:var(--error)}
+.done{border:1.5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:20px 16px}
+.done h2{margin-bottom:6px}
+.done p{margin:0;font-size:15px;line-height:22px}
+.foot{border-top:1px solid var(--line);padding-top:16px;font-size:13px;line-height:20px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
