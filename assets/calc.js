@@ -261,6 +261,11 @@
     }
     save();
   });
+  // Tapping a box selects what is in it, so typing replaces the old number instead of adding to it.
+  app.addEventListener("focusin", function (ev) {
+    var t = ev.target;
+    if (t.tagName === "INPUT" && t.type === "text" && t.value) setTimeout(function () { try { t.select(); } catch (e) {} }, 0);
+  });
   app.addEventListener("change", function (ev) {
     var t = ev.target;
     if (t.name === "country") {
