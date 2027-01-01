@@ -387,7 +387,7 @@
         options: [
           { id: "gold", heldBy: "Most bodies outside the Hanafi school, and some Hanafi scholars",
             label: "Gold nisab", note: "85 g of gold" },
-          { id: "silver", heldBy: "Many Hanafi scholars, for example Askimam", link: "https://islamqa.org/hanafi/askimam/11190/which-nisaab-of-zakaat-to-use/",
+          { id: "silver", heldBy: "Many Hanafi scholars", link: "https://islamqa.org/hanafi/askimam/11190/which-nisaab-of-zakaat-to-use/",
             label: "Silver nisab", note: "595 g of silver" }
         ],
         start: { none: "gold", hanafi: "silver", maliki: "gold", shafii: "gold", hanbali: "gold" },
