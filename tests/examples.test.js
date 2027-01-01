@@ -1,6 +1,6 @@
 // Automatic tests: the spec's worked examples, with the spec's fixed test prices.
 // Run with:  node --test tests/*.test.js
-// Milestone 2 covers examples 1, 2, 7 and 9, including every "after flipping a switch" figure.
+// Covers all twelve examples, including every "after flipping a switch" figure.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const RULES = require("../assets/rules.js");
@@ -81,4 +81,123 @@ test("debts larger than wealth give zero, never a negative figure", () => {
   const r = compute(RULES, { school: "none", prices: US, entries: { cash: 1000, bills: 5000 } });
   assert.equal(r.counted, 0);
   assert.equal(r.zakat, 0);
+});
+
+// ---------------- Milestone 3: hard cases ----------------
+
+test("example 3: US, Shafi'i, cash $10,000 and long-term funds $100,000", () => {
+  const input = { country: "US", school: "shafii", prices: US, entries: { cash: 10000, sharesLong: 100000 } };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 40000);
+  assert.equal(r.zakat, 1000.0);
+  assert.equal(flipped(input, "longTermShares", "p25"), 875.0);
+  assert.equal(flipped(input, "longTermShares", "full"), 2750.0);
+});
+
+test("example 4: US, Shafi'i, age 40, cash $15,000 and 401(k) $200,000, tax 20%, penalty 10%", () => {
+  const input = {
+    country: "US", school: "shafii", prices: US,
+    entries: { cash: 15000, usAccounts: [{ balance: 200000, open: false }], taxPct: 20, penaltyPct: 10 }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 75000);
+  assert.equal(r.zakat, 1875.0);
+  assert.equal(flipped(input, "usRetirementLocked", "nothing"), 375.0);
+  assert.equal(flipped(input, "usRetirementLocked", "minusTaxPenalty"), 3875.0);
+  assert.equal(flipped(input, "usRetirementLocked", "full"), 5375.0);
+});
+
+test("example 5: US, Shafi'i, employer shares", () => {
+  const input = {
+    country: "US", school: "shafii", prices: US,
+    entries: { cash: 8000, empVested: 40000, empUnvested: 60000, sharePlanCash: 3000, optionsGain: 10000 }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 23000);
+  assert.equal(r.zakat, 575.0);
+  assert.equal(flipped(input, "vestedShares", "full"), 1275.0);
+  assert.equal(flipped(input, "stockOptions", "gain"), 825.0);
+});
+
+test("example 6: US, Shafi'i, cash $60,000 and a mortgage", () => {
+  const input = {
+    country: "US", school: "shafii", prices: US,
+    entries: { cash: 60000, loans: [{ label: "Mortgage", capital12: 7200, monthPayment: 1800, balance: 250000 }] }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 52800);
+  assert.equal(r.zakat, 1320.0);
+  assert.equal(flipped(input, "longTermDebt", "nothing"), 1500.0);
+  assert.equal(flipped(input, "longTermDebt", "oneMonth"), 1455.0);
+  assert.equal(flipped(input, "longTermDebt", "fullBalance"), 0.0);
+});
+
+test("example 8: UK, Shafi'i, ISA, pension pot, final salary pension and car finance", () => {
+  const input = {
+    country: "UK", school: "shafii", prices: UK,
+    entries: {
+      cash: 12000, sharesLong: 30000, ukPots: [{ balance: 80000, open: false }], ukFinalSalary: 50000,
+      loans: [{ label: "Car finance", capital12: 3000 }]
+    }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 36500);
+  assert.equal(r.zakat, 912.5);
+  assert.equal(flipped(input, "ukPotLocked", "nothing"), 412.5);
+});
+
+test("example 10: US, Shafi'i, age 45, everything together", () => {
+  const input = {
+    country: "US", school: "shafii", prices: US,
+    entries: {
+      cash: 30000, goldGrams: 50, jewGoldGrams: 80, jewGoldKarat: 22, sharesLong: 150000, sharesTrading: 10000,
+      empVested: 50000, empUnvested: 100000, usAccounts: [{ balance: 300000, open: false }], crypto: 5000, bills: 2000,
+      loans: [{ label: "Mortgage", capital12: 9600 }, { label: "Car finance", capital12: 4800 }]
+    }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 185600);
+  assert.equal(r.zakat, 4640.0);
+});
+
+test("example 11: US, Shafi'i, age 62, 401(k) $200,000 that can be withdrawn, tax 20%", () => {
+  const input = {
+    country: "US", school: "shafii", prices: US,
+    entries: { cash: 15000, usAccounts: [{ balance: 200000, open: true }], taxPct: 20 }
+  };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 75000);
+  assert.equal(r.zakat, 1875.0);
+  assert.equal(flipped(input, "usRetirementOpen", "minusTax"), 4375.0);
+  assert.equal(flipped(input, "usRetirementOpen", "full"), 5375.0);
+  const ids = RULES.rules.usRetirementOpen.options.map((o) => o.id);
+  assert.ok(!ids.includes("nothing"), "'nothing until withdrawable' is not offered at 59½ or older");
+});
+
+test("example 12: UK, Shafi'i, pension pot £80,000 that can be accessed", () => {
+  const input = { country: "UK", school: "shafii", prices: UK, entries: { cash: 12000, ukPots: [{ balance: 80000, open: true }] } };
+  const r = compute(RULES, input);
+  assert.equal(r.counted, 32000);
+  assert.equal(r.zakat, 800.0);
+  assert.equal(flipped(input, "ukPotOpen", "p40"), 1100.0);
+  assert.equal(flipped(input, "ukPotOpen", "full"), 2300.0);
+  const ids = RULES.rules.ukPotOpen.options.map((o) => o.id);
+  assert.ok(!ids.includes("nothing"), "'nothing until received' is not offered once the pot can be accessed");
+});
+
+test("long-term shares start at 30% in the US and 25% in the UK, and the visitor's own percentage works", () => {
+  assert.equal(compute(RULES, { country: "US", school: "none", prices: US, entries: { sharesLong: 100000 } }).counted, 30000);
+  assert.equal(compute(RULES, { country: "UK", school: "none", prices: UK, entries: { sharesLong: 100000 } }).counted, 25000);
+  const own = { country: "US", school: "none", prices: US, choices: { longTermShares: "own" }, entries: { sharesLong: 100000, sharesOwnPct: 42 } };
+  assert.equal(compute(RULES, own).counted, 42000);
+});
+
+test("every rule has a starting choice that exists, and every disputed rule has a source link", () => {
+  for (const [id, rule] of Object.entries(RULES.rules)) {
+    for (const country of ["US", "UK"]) for (const s of RULES.schools) {
+      const start = require("../assets/engine.js").startChoice(RULES, id, s.id, country);
+      assert.ok(rule.options.some((o) => o.id === start), id + " starting choice " + start);
+    }
+    if (rule.disputed) assert.ok(rule.sources.length > 0 && rule.sources.every((x) => /^https:\/\//.test(x.url)), id + " sources");
+  }
 });

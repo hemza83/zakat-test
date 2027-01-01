@@ -6,7 +6,8 @@
   var app = document.getElementById("app");
   var filePrices = null; // today's prices from assets/prices.json
 
-  var STEPS = ["start", "prices", "cash", "bars", "jewellery", "crypto", "owed", "debts", "result"];
+  var STEPS = ["start", "prices", "cash", "bars", "jewellery", "crypto", "shares", "employer", "retirement", "owed", "debts", "result"];
+  var LOANS = [["mortgage", "Mortgage"], ["student", "Student loan"], ["car", "Car finance"]];
 
   function blank() {
     return {
@@ -16,7 +17,13 @@
         cash: "", goldGrams: "", silverGrams: "",
         jewGoldGrams: "", jewGoldKarat: "", jewSilverGrams: "", jewSilverFineness: "",
         crypto: "", owedReliable: "", owedDoubtful: "", bills: "",
-        studentCapital12: "", studentMonth: "", studentBalance: ""
+        sharesLong: "", sharesOwnPct: "", sharesTrading: "",
+        empVested: "", empUnvested: "", sharePlanCash: "", optionsGain: "",
+        usAccounts: [{ balance: "", open: "" }], taxPct: "", penaltyPct: "",
+        ukPots: [{ balance: "", open: "" }], ukHasFinalSalary: false,
+        mortgageCapital12: "", mortgageMonth: "", mortgageBalance: "",
+        studentCapital12: "", studentMonth: "", studentBalance: "",
+        carCapital12: "", carMonth: "", carBalance: ""
       },
       choices: {}
     };
@@ -26,7 +33,14 @@
       var s = JSON.parse(localStorage.getItem(KEY));
       if (s && s.v === 1) {
         var b = blank();
-        Object.keys(b.entries).forEach(function (k) { if (s.entries && s.entries[k] != null) b.entries[k] = s.entries[k]; });
+        Object.keys(b.entries).forEach(function (k) {
+          var v = s.entries && s.entries[k];
+          if (v == null) return;
+          if (Array.isArray(b.entries[k])) {
+            if (Array.isArray(v) && v.length) b.entries[k] = v.slice(0, 5).map(function (a) { return { balance: String((a && a.balance) || ""), open: a && (a.open === "yes" || a.open === "no") ? a.open : "" }; });
+          } else if (typeof b.entries[k] === "boolean") b.entries[k] = !!v;
+          else b.entries[k] = String(v);
+        });
         b.step = Math.min(Math.max(0, s.step | 0), STEPS.length - 1);
         b.country = s.country === "US" || s.country === "UK" ? s.country : "";
         b.school = s.school || "none";
@@ -63,7 +77,13 @@
         jewGoldGrams: e.jewGoldGrams, jewGoldKarat: e.jewGoldKarat,
         jewSilverGrams: e.jewSilverGrams, jewSilverFineness: e.jewSilverFineness,
         crypto: e.crypto, owedReliable: e.owedReliable, owedDoubtful: e.owedDoubtful, bills: e.bills,
-        loans: [{ label: "Student loan", capital12: e.studentCapital12, monthPayment: e.studentMonth, balance: e.studentBalance }]
+        sharesLong: e.sharesLong, sharesOwnPct: e.sharesOwnPct, sharesTrading: e.sharesTrading,
+        empVested: e.empVested, empUnvested: e.empUnvested, sharePlanCash: e.sharePlanCash, optionsGain: e.optionsGain,
+        usAccounts: state.country === "US" ? e.usAccounts.map(function (a) { return { balance: a.balance, open: a.open === "yes" }; }) : [],
+        taxPct: e.taxPct, penaltyPct: e.penaltyPct,
+        ukPots: state.country === "UK" ? e.ukPots.map(function (a) { return { balance: a.balance, open: a.open === "yes" }; }) : [],
+        ukHasFinalSalary: state.country === "UK" && e.ukHasFinalSalary,
+        loans: LOANS.map(function (l) { return { label: l[1], capital12: e[l[0] + "Capital12"], monthPayment: e[l[0] + "Month"], balance: e[l[0] + "Balance"] }; })
       }
     };
   }
@@ -83,6 +103,59 @@
     return '<div class="field"><label for="' + id + '">' + esc(label) + '</label>' +
       '<div class="money unit"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-entry="' + id + '" value="' + esc(state.entries[id]) + '"><span>g</span></div>' +
       (hint ? '<div class="hint">' + esc(hint) + '</div>' : '') + '</div>';
+  }
+  function percentField(id, label, hint) {
+    return '<div class="field"><label for="' + id + '">' + esc(label) + '</label>' +
+      '<div class="money unit"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-entry="' + id + '" data-rerender="1" value="' + esc(state.entries[id]) + '"><span>%</span></div>' +
+      (hint ? '<div class="hint">' + esc(hint) + '</div>' : '') + '</div>';
+  }
+  // The amount column of one opinion on a switch.
+  function amtHTML(ruleId, o) {
+    var opt = RULES.rules[ruleId].options.filter(function (x) { return x.id === o.id; })[0];
+    if (opt.takeOff && !o.chosen && !opt.takeOff.some(function (k) { return ENGINE.num(state.entries[k + "Pct"]); })) {
+      return "<b>\u2013</b><small>Tap to enter your " + opt.takeOff.join(" and ") + "</small>";
+    }
+    var diff = o.chosen ? "Your result" : (o.difference === 0 ? "No change" : (o.difference > 0 ? money(o.difference) + " more" : money(-o.difference) + " less"));
+    return "<b>" + money(o.zakat) + "</b><small>" + diff + "</small>";
+  }
+  // One switch: every opinion, the zakat under each, the difference, the sources and the review label.
+  function switchGroup(id) {
+    var rule = RULES.rules[id], input = engineInput(), chosenId = ENGINE.choiceOf(RULES, input, id);
+    var h = '<div class="group" data-group="' + id + '"><div>' + statusChip(rule) + '</div><h2>' + esc(rule.question || rule.title) + '</h2><div class="choices" role="radiogroup" aria-label="' + esc(rule.title) + '">';
+    ENGINE.alternatives(RULES, input, id).forEach(function (o) {
+      var opt = rule.options.filter(function (x) { return x.id === o.id; })[0];
+      h += '<label class="choice' + (o.chosen ? " on" : "") + '"><input type="radio" name="sw-' + id + '" data-switch="' + id + '" value="' + o.id + '"' + (o.chosen ? " checked" : "") + '>' +
+        '<span><b>' + esc(o.label) + (o.start ? '<span class="tag">Starting choice</span>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') +
+        (opt.source ? '<small><a href="' + esc(opt.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(opt.source.name) + '</a></small>' : '') + '</span>' +
+        '<span class="amt">' + amtHTML(id, o) + '</span></label>';
+    });
+    h += '</div>';
+    var chosen = rule.options.filter(function (x) { return x.id === chosenId; })[0];
+    if (id === "longTermShares" && chosenId === "own") h += percentField("sharesOwnPct", "Your own percentage", "The share of each company\u2019s value held as cash, money owed to it and stock for sale.");
+    if (chosen.takeOff) {
+      h += '<div class="two">';
+      if (chosen.takeOff.indexOf("tax") >= 0) h += percentField("taxPct", "Tax on withdrawal");
+      if (chosen.takeOff.indexOf("penalty") >= 0) h += percentField("penaltyPct", "Penalty");
+      h += '</div>';
+    }
+    return h + sources(rule) + '</div>';
+  }
+  function accountList(key, word) {
+    var h = "";
+    state.entries[key].forEach(function (a, i) {
+      var many = state.entries[key].length > 1;
+      h += '<div class="group"><h2>' + word + (many ? " " + (i + 1) : "") + '</h2>' +
+        '<div class="field"><label for="' + key + i + '">' + (key === "ukPots" ? "Value of the pot today" : "Balance today") + '</label><div class="money"><span>' + sym() + '</span>' +
+        '<input type="text" inputmode="decimal" autocomplete="off" id="' + key + i + '" data-list="' + key + '" data-i="' + i + '" data-rerender="1" value="' + esc(a.balance) + '"></div></div>' +
+        '<div class="field"><label>Can you take money out today without a penalty?</label>' +
+        (key === "usAccounts" ? '<div class="hint">In the US that means age 59\u00bd or older.</div>' : '<div class="hint">That is, you have reached the age at which your pension lets you take money.</div>') +
+        '<div class="two">' + ["no", "yes"].map(function (v) {
+          return '<label class="choice' + (a.open === v ? " on" : "") + '"><input type="radio" name="' + key + "-open-" + i + '" data-open="' + key + '" data-i="' + i + '" value="' + v + '"' + (a.open === v ? " checked" : "") + '><span><b>' + (v === "no" ? "No" : "Yes") + '</b></span></label>';
+        }).join("") + '</div></div>' +
+        (many ? '<button type="button" class="linkbtn" data-remove="' + key + '" data-i="' + i + '">Remove this one</button>' : '') + '</div>';
+    });
+    if (state.entries[key].length < 5) h += '<button type="button" class="linkbtn" data-add="' + key + '">Add another ' + word.toLowerCase() + '</button>';
+    return h;
   }
   function selectField(id, label, options) {
     var h = '<div class="field"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '" data-entry="' + id + '">';
@@ -165,20 +238,52 @@
       return head("Crypto coins", "The value today of coins such as Bitcoin, added together.") +
         moneyField("crypto", "Total value today") + nav();
     },
+    shares: function () {
+      return head("Shares and funds", "Include investment accounts and, in the UK, stocks and shares ISAs. Leave out retirement accounts and employer shares. They come next.") +
+        moneyField("sharesLong", "Held for the long term", "Market value today of shares and funds you plan to keep.") +
+        moneyField("sharesTrading", "Bought to trade", "Market value today of shares you buy and sell for short-term profit. Counted in full.") +
+        switchGroup("longTermShares") + nav();
+    },
+    employer: function () {
+      return head("Employer shares", "Shares and options you received through your job.") +
+        moneyField("empVested", "Vested shares you still hold", "Market value today.") +
+        moneyField("empUnvested", "Shares not yet vested", "Nothing is due on these until they vest.") +
+        moneyField("sharePlanCash", "Share purchase plan money not yet used", "Money taken from your pay that has not yet bought shares.") +
+        moneyField("optionsGain", "Usable stock options, the gain", "Market price minus your price, for options you can use but have not used.") +
+        switchGroup("vestedShares") + switchGroup("sharePlanCash") + switchGroup("stockOptions") + nav();
+    },
+    retirement: function () {
+      var e = state.entries, h;
+      if (state.country === "UK") {
+        h = head("Pensions", "Workplace and personal pensions where you own a pot.") + accountList("ukPots", "Pension pot");
+        var open = e.ukPots.some(function (a) { return a.open === "yes"; }), locked = e.ukPots.some(function (a) { return a.open !== "yes"; });
+        if (locked) h += switchGroup("ukPotLocked");
+        if (open) h += switchGroup("ukPotOpen");
+        h += '<label class="choice' + (e.ukHasFinalSalary ? " on" : "") + '"><input type="checkbox" id="ukHasFinalSalary"' + (e.ukHasFinalSalary ? " checked" : "") + '><span><b>I also have a final salary pension</b><small>Nothing is due on it until it is paid.</small></span></label>';
+      } else {
+        h = head("Retirement accounts", "401(k), 403(b), traditional IRA and Roth IRA.") + accountList("usAccounts", "Account");
+        var openU = e.usAccounts.some(function (a) { return a.open === "yes"; }), lockedU = e.usAccounts.some(function (a) { return a.open !== "yes"; });
+        if (lockedU) h += switchGroup("usRetirementLocked");
+        if (openU) h += switchGroup("usRetirementOpen");
+      }
+      return h + nav();
+    },
     owed: function () {
       return head("Money owed to you", "Loans you gave and money people owe you.") +
         moneyField("owedReliable", "Owed by someone reliable", "You expect to be paid back.") +
         moneyField("owedDoubtful", "Doubtful", "You may never be paid back. This is left out. Pay zakat on it when it is received.") + nav();
     },
     debts: function () {
-      return head("Bills and loans", "What you owe.") +
-        moneyField("bills", "Bills already due", "Rent, utilities, tax or card bills that are due now and unpaid.") +
-        '<div class="group"><h2>Student loan</h2>' +
-        moneyField("studentCapital12", "Capital due in the next 12 months", "The part that repays the loan itself. Leave out interest.") +
-        moneyField("studentMonth", "One month\u2019s full payment") +
-        moneyField("studentBalance", "Full balance still owed") +
-        '<div class="hint">The last two boxes are only used if you switch to another opinion on the result page.</div></div>' +
-        nav("See my zakat");
+      var h = head("Bills and loans", "What you owe.") +
+        moneyField("bills", "Bills already due", "Rent, utilities, tax or card bills that are due now and unpaid.");
+      LOANS.forEach(function (l) {
+        h += '<div class="group"><h2>' + l[1] + '</h2>' +
+          moneyField(l[0] + "Capital12", "Capital due in the next 12 months", "The part that repays the loan itself. Leave out interest.") +
+          moneyField(l[0] + "Month", "One month\u2019s full payment") +
+          moneyField(l[0] + "Balance", "Full balance still owed") + '</div>';
+      });
+      h += '<p class="help">For each loan, the last two boxes are only used if you switch to another opinion.</p>';
+      return h + switchGroup("longTermDebt") + nav("See my zakat");
     },
     result: function () {
       var input = engineInput(), r = ENGINE.compute(RULES, input), N = RULES.numbers;
@@ -200,26 +305,23 @@
         '<div class="card-foot">Gold nisab (' + N.goldNisabGrams + ' g): ' + money(r.goldNisab) + '. Silver nisab (' + N.silverNisabGrams + ' g): ' + money(r.silverNisab) + '.<br>Gold ' + money(ENGINE.num(state.prices.gold)) + ' and silver ' + money(ENGINE.num(state.prices.silver)) + ' per gram' +
         (filePrices && filePrices.date && !state.prices.own ? ', prices from ' + esc(niceDate(filePrices.date)) : ', typed by you') + '.</div></div>';
 
-      var e = input.entries, loan = e.loans[0];
-      var show = [];
-      if (ENGINE.num(e.jewGoldGrams) || ENGINE.num(e.jewSilverGrams)) show.push("jewellery");
-      if (ENGINE.num(e.owedReliable)) show.push("owedReliable");
-      if (ENGINE.num(e.bills)) show.push("bills");
-      if (ENGINE.num(loan.capital12) || ENGINE.num(loan.monthPayment) || ENGINE.num(loan.balance)) show.push("longTermDebt");
+      var e = input.entries, n = ENGINE.num, show = [];
+      if (n(e.sharesLong) || (n(e.empVested) && ENGINE.choiceOf(RULES, input, "vestedShares") === "same")) show.push("longTermShares");
+      if (n(e.empVested)) show.push("vestedShares");
+      if (n(e.sharePlanCash)) show.push("sharePlanCash");
+      if (n(e.optionsGain)) show.push("stockOptions");
+      if (e.usAccounts.some(function (a) { return n(a.balance) && !a.open; })) show.push("usRetirementLocked");
+      if (e.usAccounts.some(function (a) { return n(a.balance) && a.open; })) show.push("usRetirementOpen");
+      if (e.ukPots.some(function (a) { return n(a.balance) && !a.open; })) show.push("ukPotLocked");
+      if (e.ukPots.some(function (a) { return n(a.balance) && a.open; })) show.push("ukPotOpen");
+      if (n(e.jewGoldGrams) || n(e.jewSilverGrams)) show.push("jewellery");
+      if (n(e.owedReliable)) show.push("owedReliable");
+      if (n(e.bills)) show.push("bills");
+      if (e.loans.some(function (l) { return n(l.capital12) || n(l.monthPayment) || n(l.balance); })) show.push("longTermDebt");
       show.push("nisab", "year");
 
       h += '<h2>The other opinions</h2><p class="help">Each switch shows what your zakat would be under that opinion. Tap one to change your result.</p>';
-      show.forEach(function (id) {
-        var rule = RULES.rules[id];
-        h += '<div class="group"><div>' + statusChip(rule) + '</div><h2>' + esc(rule.question || rule.title) + '</h2><div class="choices" role="radiogroup" aria-label="' + esc(rule.title) + '">';
-        ENGINE.alternatives(RULES, input, id).forEach(function (o) {
-          var diff = o.chosen ? "Your result" : (o.difference === 0 ? "No change" : (o.difference > 0 ? money(o.difference) + " more" : money(-o.difference) + " less"));
-          h += '<label class="choice' + (o.chosen ? " on" : "") + '"><input type="radio" name="sw-' + id + '" data-switch="' + id + '" value="' + o.id + '"' + (o.chosen ? " checked" : "") + '>' +
-            '<span><b>' + esc(o.label) + (o.start ? '<span class="tag">Starting choice</span>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span>' +
-            '<span class="amt"><b>' + money(o.zakat) + '</b><small>' + diff + '</small></span></label>';
-        });
-        h += '</div>' + sources(rule) + '</div>';
-      });
+      show.forEach(function (id) { h += switchGroup(id); });
       if (ENGINE.num(e.owedDoubtful)) h += '<p class="help">Doubtful money owed to you (' + money(ENGINE.num(e.owedDoubtful)) + ') is left out. Pay zakat on it when it is received.</p>';
 
       h += '<div class="nav"><button type="button" class="btn outline" id="back" style="flex:1">Change my figures</button></div>';
@@ -242,6 +344,10 @@
       if (n(e.jewGoldGrams) && !e.jewGoldKarat) return "Please choose the karat of your gold jewellery.";
       if (n(e.jewSilverGrams) && !e.jewSilverFineness) return "Please choose the purity of your silver jewellery.";
     }
+    if (name === "retirement") {
+      var list = state.country === "UK" ? e.ukPots : e.usAccounts;
+      if (list.some(function (a) { return n(a.balance) && !a.open; })) return "Please answer whether you can take money out today without a penalty.";
+    }
     var bad = null;
     app.querySelectorAll("input[type=text]").forEach(function (i) {
       if (i.value.trim() && !/^[\s$\u00a3]*\d[\d,]*(\.\d+)?\s*$/.test(i.value) && !/^\s*\.\d+\s*$/.test(i.value)) bad = bad || i;
@@ -250,9 +356,29 @@
     return "";
   }
 
+  // After a figure changes, bring the switch amounts up to date. It waits a moment so that a tap
+  // on a button made at the same time is not lost.
+  var refreshTimer = null;
+  function refreshSoon() {
+    clearTimeout(refreshTimer);
+    var stepThen = state.step;
+    refreshTimer = setTimeout(function () {
+      if (state.step !== stepThen) return;
+      if (STEPS[state.step] === "result") return render(true);
+      var input = engineInput();
+      app.querySelectorAll("[data-group]").forEach(function (g) {
+        ENGINE.alternatives(RULES, input, g.dataset.group).forEach(function (o) {
+          var box = g.querySelector('input[data-switch][value="' + o.id + '"]');
+          if (!box) return;
+          box.closest("label").querySelector(".amt").innerHTML = amtHTML(g.dataset.group, o);
+        });
+      });
+    }, 250);
+  }
   app.addEventListener("input", function (ev) {
     var t = ev.target;
     if (t.dataset.entry) state.entries[t.dataset.entry] = t.value;
+    if (t.dataset.list) state.entries[t.dataset.list][+t.dataset.i].balance = t.value;
     if (t.dataset.price) {
       state.prices[t.dataset.price] = t.value; state.prices.own = true;
       var r = ENGINE.compute(RULES, engineInput());
@@ -273,8 +399,14 @@
       save(); render(true);
     } else if (t.id === "school") {
       state.school = t.value; save();
+    } else if (t.dataset.open) {
+      state.entries[t.dataset.open][+t.dataset.i].open = t.value; save(); render(true);
+    } else if (t.id === "ukHasFinalSalary") {
+      state.entries.ukHasFinalSalary = t.checked; save(); render(true);
+    } else if (t.dataset.list) {
+      save(); refreshSoon();
     } else if (t.dataset.entry) {
-      state.entries[t.dataset.entry] = t.value; save();
+      state.entries[t.dataset.entry] = t.value; save(); refreshSoon();
     } else if (t.dataset.switch) {
       state.choices[t.dataset.switch] = t.value; save(); render(true);
     }
@@ -287,6 +419,10 @@
       state.step = Math.min(state.step + 1, STEPS.length - 1); save(); render();
     } else if (t.id === "back") {
       state.step = STEPS[state.step] === "result" ? 0 : Math.max(0, state.step - 1); save(); render();
+    } else if (t.dataset.add) {
+      state.entries[t.dataset.add].push({ balance: "", open: "" }); save(); render(true);
+    } else if (t.dataset.remove) {
+      state.entries[t.dataset.remove].splice(+t.dataset.i, 1); save(); render(true);
     } else if (t.id === "resetprices") {
       state.prices.own = false; applyFilePrices(); save(); render(true);
     }

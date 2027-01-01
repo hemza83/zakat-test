@@ -10,7 +10,9 @@
 //              "pending" = pending scholar review
 //              "signed"  = signed by a named scholar (put the name in signedBy)
 //   options    the opinions offered. The first use of "start" picks the starting choice.
-//   start      the starting choice. Either one option id, or a choice per school.
+//   start      the starting choice. Either one option id, a choice per school,
+//              or { byCountry: { US: ..., UK: ... } }.
+//   percent    on an option: the share of the value that is counted under that opinion.
 //   sources    links shown to the visitor
 //
 // Nothing in this file is a ruling. The starting choices are proposals awaiting review.
@@ -160,6 +162,185 @@
           { name: "FCNA collection", url: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf" },
           { name: "IslamQA", url: "https://islamqa.info/en/answers/120371" }
         ]
+      },
+
+      // ---------- shares and funds ----------
+      longTermShares: {
+        title: "Shares and funds held long term",
+        question: "How much of long-term shares and funds is counted?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "p30", label: "30% of market value", percent: 30, note: "Joe Bradford\u2019s approximation" },
+          { id: "p25", label: "25% of market value", percent: 25, note: "NZF\u2019s approximation" },
+          { id: "own", label: "Your own percentage", note: "Worked out from the company or fund accounts" },
+          { id: "full", label: "Full market value", percent: 100 }
+        ],
+        start: { byCountry: { US: "p30", UK: "p25" } },
+        sources: [
+          { name: "Joe Bradford", url: "https://joebradford.substack.com/p/zakat-on-stocks-and-investments" },
+          { name: "NZF", url: "https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/" }
+        ]
+      },
+
+      tradingShares: {
+        title: "Shares bought to trade",
+        disputed: false,
+        status: "pending",
+        signedBy: "",
+        options: [{ id: "full", label: "Counted at full market value", percent: 100 }],
+        start: "full",
+        sources: [{ name: "Joe Bradford", url: "https://joebradford.substack.com/p/zakat-on-stocks-and-investments" }]
+      },
+
+      // ---------- employer shares ----------
+      vestedShares: {
+        title: "Employer shares that have vested and you still hold",
+        question: "How much of vested employer shares is counted?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        // followLongTermShares: true  = uses whatever is chosen for long-term shares
+        //                       false = stays at the country's starting percentage
+        options: [
+          { id: "same", label: "Same percentage as long-term shares", followLongTermShares: true },
+          { id: "full", label: "Full market value", percent: 100 }
+        ],
+        start: "same",
+        sources: [
+          { name: "NZF", url: "https://nzf.org.uk/knowledge/zakat-on-rsus" },
+          { name: "HalalWallet", url: "https://www.halalwallet.us/blog/zakat-on-rsus-and-espp-2026" }
+        ]
+      },
+
+      unvestedShares: {
+        title: "Employer shares not yet vested",
+        disputed: false,
+        status: "pending",
+        signedBy: "",
+        options: [{ id: "nothing", label: "Nothing is due until they vest", percent: 0 }],
+        start: "nothing",
+        sources: [{ name: "NZF", url: "https://nzf.org.uk/?p=28700" }]
+      },
+
+      sharePlanCash: {
+        title: "Share purchase plan money not yet used to buy shares",
+        question: "Is share purchase plan money counted before shares are bought?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "cash", label: "Count it as cash", percent: 100 },
+          { id: "nothing", label: "Nothing until shares are bought", percent: 0 }
+        ],
+        start: "cash",
+        sources: [{ name: "HalalWallet (no named scholar)", url: "https://www.halalwallet.us/blog/zakat-on-rsus-and-espp-2026" }]
+      },
+
+      stockOptions: {
+        title: "Stock options you can use but have not used",
+        question: "Is the gain on usable stock options counted?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "nothing", label: "Nothing", percent: 0 },
+          { id: "gain", label: "Count the gain", percent: 100, note: "Market price minus your price" }
+        ],
+        start: "nothing",
+        sources: [{ name: "AMJA", url: "https://www.amjaonline.org/fatwa/en/83282/zakat-on-stock-options" }]
+      },
+
+      // ---------- US retirement accounts ----------
+      usRetirementLocked: {
+        title: "US 401(k) or IRA, under age 59\u00bd",
+        question: "How much of a 401(k) or IRA is counted before age 59\u00bd?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "share", label: "30% of the balance", percent: 30, note: "No tax or penalty taken off" },
+          { id: "nothing", label: "Nothing until it can be withdrawn freely", percent: 0 },
+          { id: "minusTaxPenalty", label: "Balance minus tax and penalty", takeOff: ["tax", "penalty"] },
+          { id: "full", label: "Full balance", percent: 100,
+            source: { name: "Older Fiqh Council answer", url: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf" } }
+        ],
+        start: "share",
+        sources: [
+          { name: "FCNA", url: "https://fiqhcouncil.org/zakah-on-retirement-funds/" },
+          { name: "Joe Bradford via LaunchGood", url: "https://blog.launchgood.com/posts/do-i-owe-zakat-on-my-401k" },
+          { name: "AMJA", url: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan" }
+        ]
+      },
+
+      usRetirementOpen: {
+        title: "US 401(k) or IRA at age 59\u00bd or older",
+        question: "How much of a 401(k) or IRA is counted once you can withdraw without penalty?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        basis: "Set by the owner on 31 December 2026",
+        options: [
+          { id: "share", label: "30% of the balance", percent: 30 },
+          { id: "minusTax", label: "Balance minus tax", takeOff: ["tax"], note: "No penalty applies" },
+          { id: "full", label: "Full balance", percent: 100,
+            source: { name: "Older Fiqh Council answer", url: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf" } }
+        ],
+        start: "share",
+        sources: [
+          { name: "FCNA", url: "https://fiqhcouncil.org/zakah-on-retirement-funds/" },
+          { name: "AMJA", url: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan" }
+        ]
+      },
+
+      // ---------- UK pensions ----------
+      ukPotLocked: {
+        title: "UK workplace or personal pension pot",
+        question: "How much of a pension pot is counted before you can access it?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "p25", label: "25% of the pot", percent: 25 },
+          { id: "nothing", label: "Nothing until received", percent: 0 },
+          { id: "p40", label: "40% of the pot", percent: 40 },
+          { id: "full", label: "Full pot", percent: 100 }
+        ],
+        start: "p25",
+        sources: [
+          { name: "NZF", url: "https://nzf.org.uk/zakat-on-pension" },
+          { name: "IFG", url: "https://www.islamicfinanceguru.com/articles/how-to-deal-with-zakat-on-your-investments" }
+        ]
+      },
+
+      ukPotOpen: {
+        title: "UK pension pot once it can be accessed",
+        question: "How much of a pension pot is counted once you can access it?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        basis: "Set by the owner on 31 December 2026",
+        options: [
+          { id: "p25", label: "25% of the pot", percent: 25 },
+          { id: "p40", label: "40% of the pot", percent: 40 },
+          { id: "full", label: "Full pot", percent: 100 }
+        ],
+        start: "p25",
+        sources: [
+          { name: "NZF", url: "https://nzf.org.uk/zakat-on-pension" },
+          { name: "IFG", url: "https://www.islamicfinanceguru.com/articles/how-to-deal-with-zakat-on-your-investments" }
+        ]
+      },
+
+      ukFinalSalary: {
+        title: "UK final salary pension",
+        disputed: false,
+        status: "pending",
+        signedBy: "",
+        options: [{ id: "nothing", label: "Nothing until it is paid", percent: 0 }],
+        start: "nothing",
+        sources: [{ name: "NZF", url: "https://nzf.org.uk/zakat-on-pension" }]
       },
 
       nisab: {

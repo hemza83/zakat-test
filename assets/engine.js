@@ -10,9 +10,10 @@
   }
 
   // The starting choice of a rule for a school.
-  function startChoice(RULES, ruleId, school) {
+  function startChoice(RULES, ruleId, school, country) {
     var s = RULES.rules[ruleId].start;
     if (typeof s === "string") return s;
+    if (s.byCountry) return s.byCountry[country] || s.byCountry.US;
     return s[school] || s.none;
   }
   // The choice in force: the visitor's own, or the starting choice.
@@ -20,7 +21,7 @@
     var picked = input.choices && input.choices[ruleId];
     var rule = RULES.rules[ruleId];
     if (picked && rule.options.some(function (o) { return o.id === picked; })) return picked;
-    return startChoice(RULES, ruleId, input.school || "none");
+    return startChoice(RULES, ruleId, input.school || "none", input.country || "US");
   }
 
   // input: { country, school, prices:{gold,silver}, entries:{...}, choices:{ruleId:optionId} }
@@ -55,6 +56,66 @@
     }
 
     if (num(e.crypto)) add("crypto", "Crypto coins", num(e.crypto), "Full market value");
+
+    // ----- shares and funds -----
+    function option(ruleId, id) {
+      return RULES.rules[ruleId].options.filter(function (o) { return o.id === id; })[0];
+    }
+    function longTermPercent(choiceId) {
+      var o = option("longTermShares", choiceId);
+      if (o.percent != null) return o.percent;
+      return Math.min(100, num(e.sharesOwnPct)); // "own": the visitor's own percentage
+    }
+    if (num(e.sharesLong)) {
+      var lp = longTermPercent(c("longTermShares"));
+      add("longTermShares", "Long-term shares and funds", num(e.sharesLong) * lp / 100, lp + "% of market value");
+    }
+    if (num(e.sharesTrading)) add("tradingShares", "Shares bought to trade", num(e.sharesTrading), "Full market value");
+
+    // ----- employer shares -----
+    if (num(e.empVested)) {
+      var vo = option("vestedShares", c("vestedShares")), vp;
+      if (vo.percent != null) vp = vo.percent;
+      else if (vo.followLongTermShares) vp = longTermPercent(c("longTermShares"));
+      else vp = longTermPercent(startChoice(RULES, "longTermShares", input.school || "none", input.country || "US"));
+      add("vestedShares", "Vested employer shares", num(e.empVested) * vp / 100, vp + "% of market value");
+    }
+    if (num(e.empUnvested)) add("unvestedShares", "Unvested employer shares", 0, "Nothing until they vest");
+    if (num(e.sharePlanCash)) {
+      var sp = option("sharePlanCash", c("sharePlanCash")).percent;
+      add("sharePlanCash", "Share purchase plan money", num(e.sharePlanCash) * sp / 100, sp ? "Counted as cash" : "Nothing until shares are bought");
+    }
+    if (num(e.optionsGain)) {
+      var op = option("stockOptions", c("stockOptions")).percent;
+      add("stockOptions", "Usable stock options, the gain", num(e.optionsGain) * op / 100, op ? "Gain counted" : "Nothing until used");
+    }
+
+    // ----- retirement accounts -----
+    function account(ruleId, label, balance) {
+      var o = option(ruleId, c(ruleId)), amount, why;
+      if (o.takeOff) {
+        var off = 0, parts = [];
+        if (o.takeOff.indexOf("tax") >= 0) { off += num(e.taxPct); parts.push(num(e.taxPct) + "% tax"); }
+        if (o.takeOff.indexOf("penalty") >= 0) { off += num(e.penaltyPct); parts.push(num(e.penaltyPct) + "% penalty"); }
+        amount = balance * Math.max(0, 100 - off) / 100;
+        why = "Balance minus " + parts.join(" and ");
+      } else {
+        amount = balance * o.percent / 100;
+        why = o.percent === 0 ? o.label : o.percent + "% of " + (ruleId.indexOf("uk") === 0 ? "the pot" : "the balance");
+      }
+      add(ruleId, label, amount, why);
+    }
+    (e.usAccounts || []).forEach(function (a, i) {
+      if (!num(a.balance)) return;
+      var n = (e.usAccounts.length > 1 ? " " + (i + 1) : "");
+      account(a.open ? "usRetirementOpen" : "usRetirementLocked", "401(k) or IRA" + n, num(a.balance));
+    });
+    (e.ukPots || []).forEach(function (a, i) {
+      if (!num(a.balance)) return;
+      var n = (e.ukPots.length > 1 ? " " + (i + 1) : "");
+      account(a.open ? "ukPotOpen" : "ukPotLocked", "Pension pot" + n, num(a.balance));
+    });
+    if (num(e.ukFinalSalary) || e.ukHasFinalSalary) add("ukFinalSalary", "Final salary pension", 0, "Nothing until it is paid");
 
     if (num(e.owedReliable)) {
       var now = c("owedReliable") === "now";
@@ -103,7 +164,7 @@
   function alternatives(RULES, input, ruleId) {
     var current = choiceOf(RULES, input, ruleId);
     var base = compute(RULES, input).zakat;
-    var start = startChoice(RULES, ruleId, input.school || "none");
+    var start = startChoice(RULES, ruleId, input.school || "none", input.country || "US");
     return RULES.rules[ruleId].options.map(function (o) {
       var copy = JSON.parse(JSON.stringify(input));
       copy.choices = copy.choices || {};
