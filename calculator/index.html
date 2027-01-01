@@ -5,20 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculator: [APP NAME]</title>
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/calc.css">
 </head>
 <body>
 <main class="page">
 <div class="top">
 <a class="brand" href="../">[APP NAME]</a>
-<span class="pill">US and UK</span>
+<span class="pill" id="pill">US and UK</span>
 </div>
-<h1>The calculator is being built.</h1>
-<p class="lead">It will open here before Ramadan. Join the waiting list and we will tell you when it is ready.</p>
-<a class="btn" href="../#waiting-list">Join the waiting list</a>
+<div id="app" class="stack-lg" aria-live="polite">
+<p class="lead">Loading the calculator.</p>
+</div>
+<noscript><p class="lead">This calculator needs JavaScript switched on in your browser. Your figures never leave your device.</p></noscript>
 <footer class="foot">
 <div>An aid to your own calculation, not a ruling.</div>
 <div>Four Sunni schools only.</div>
+<div>Your figures stay on this device. <button type="button" class="linkbtn" id="clear">Clear my figures</button></div>
 </footer>
 </main>
+<script src="../assets/rules.js"></script>
+<script src="../assets/engine.js"></script>
+<script src="../assets/calc.js"></script>
 </body>
 </html>
