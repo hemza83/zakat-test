@@ -1,6 +1,15 @@
 {
-  "date": null,
-  "source": "No price loaded yet. Type today's prices by hand.",
-  "US": { "currency": "USD", "gold": null, "silver": null },
-  "UK": { "currency": "GBP", "gold": null, "silver": null }
+  "date": "2027-01-01",
+  "source": "gold-api.com for gold and silver, frankfurter.dev (European Central Bank) for the pound",
+  "gbpPerUsd": 0.787,
+  "US": {
+    "currency": "USD",
+    "gold": 115.02,
+    "silver": 1.359
+  },
+  "UK": {
+    "currency": "GBP",
+    "gold": 90.52,
+    "silver": 1.069
+  }
 }
