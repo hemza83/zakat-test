@@ -1,0 +1,6 @@
+{
+  "date": null,
+  "source": "No price loaded yet. Type today's prices by hand.",
+  "US": { "currency": "USD", "gold": null, "silver": null },
+  "UK": { "currency": "GBP", "gold": null, "silver": null }
+}

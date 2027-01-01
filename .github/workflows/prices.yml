@@ -1,0 +1,34 @@
+name: Daily prices and tests
+on:
+  schedule:
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.js
+  prices:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[prices]')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update-prices.mjs
+      - name: Save the new prices
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add assets/prices.json
+          git diff --cached --quiet || git commit -m "Update daily prices"
+          git push
