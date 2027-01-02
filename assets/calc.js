@@ -37,7 +37,7 @@
           var v = s.entries && s.entries[k];
           if (v == null) return;
           if (Array.isArray(b.entries[k])) {
-            if (Array.isArray(v) && v.length) b.entries[k] = v.slice(0, 5).map(function (a) { return { balance: String((a && a.balance) || ""), open: a && (a.open === "yes" || a.open === "no") ? a.open : "", roth: !!(a && a.roth), contributions: String((a && a.contributions) || "") }; });
+            if (Array.isArray(v) && v.length) b.entries[k] = v.slice(0, 5).map(function (a) { return { balance: String((a && a.balance) || ""), open: a && (a.open === "yes" || a.open === "no") ? a.open : "", roth: !!(a && a.roth), contributions: String((a && a.contributions) || ""), fund: String((a && a.fund) || ""), ownPct: String((a && a.ownPct) || "") }; });
           } else if (typeof b.entries[k] === "boolean") b.entries[k] = !!v;
           else b.entries[k] = String(v);
         });
@@ -81,7 +81,7 @@
         empVested: e.empVested, empUnvested: e.empUnvested, sharePlanCash: e.sharePlanCash, optionsGain: e.optionsGain,
         usAccounts: state.country === "US" ? e.usAccounts.map(function (a) { return { balance: a.balance, open: a.open === "yes", roth: !!a.roth, contributions: a.contributions }; }) : [],
         taxPct: e.taxPct, penaltyPct: e.penaltyPct, retirementSharePct: e.retirementSharePct,
-        ukPots: state.country === "UK" ? e.ukPots.map(function (a) { return { balance: a.balance, open: a.open === "yes" }; }) : [],
+        ukPots: state.country === "UK" ? e.ukPots.map(function (a) { return { balance: a.balance, open: a.open === "yes", fund: a.fund || "", ownPct: a.ownPct }; }) : [],
         ukHasFinalSalary: state.country === "UK" && e.ukHasFinalSalary,
         loans: LOANS.map(function (l) { return { label: l[1], capital12: e[l[0] + "Capital12"], monthPayment: e[l[0] + "Month"], balance: e[l[0] + "Balance"] }; })
       }
@@ -176,6 +176,10 @@
           (a.roth && a.open !== "yes" ? '<div class="field"><label for="contrib' + i + '">Total contributions you have paid in</label><div class="money"><span>' + sym() + '</span>' +
           '<input type="text" inputmode="decimal" autocomplete="off" id="contrib' + i + '" data-contrib="' + i + '" value="' + esc(a.contributions || "") + '"></div>' +
           '<div class="hint">Only used if you choose \u201cYour contributions only\u201d.</div></div>' : '') : '') +
+        (key === "ukPots" ? '<div class="field"><label for="fund' + i + '">What is this pot mostly invested in?</label><select id="fund' + i + '" data-fund="' + i + '">' +
+          RULES.ukFundTypes.map(function (f) { return '<option value="' + f.id + '"' + ((a.fund || "") === f.id ? " selected" : "") + '>' + esc(f.label) + (f.own ? "" : " (" + f.percent + "%)") + '</option>'; }).join("") +
+          '</select><div class="hint">Your pension statement or app names the fund. Only used under \u201cA share of the pot\u201d.</div></div>' +
+          (a.fund === "own" ? '<div class="field"><label for="fundpct' + i + '">Your own percentage</label><div class="money unit"><input type="text" inputmode="decimal" autocomplete="off" id="fundpct' + i + '" data-fundpct="' + i + '" value="' + esc(a.ownPct || "") + '"><span>%</span></div></div>' : '') : '') +
         (many ? '<button type="button" class="linkbtn" data-remove="' + key + '" data-i="' + i + '">Remove this one</button>' : '') + '</div>';
     });
     if (state.entries[key].length < 5) h += '<button type="button" class="linkbtn" data-add="' + key + '">Add another ' + word.toLowerCase() + '</button>';
@@ -373,6 +377,7 @@
     if (name === "retirement") {
       var list = state.country === "UK" ? e.ukPots : e.usAccounts;
       if (list.some(function (a) { return n(a.balance) && !a.open; })) return "Please answer whether you can take money out today without a penalty.";
+      if (state.country === "UK" && list.some(function (a) { return n(a.balance) && a.fund === "own" && String(a.ownPct || "").trim() === ""; })) return "Please type your own percentage for the pot, or pick what it is invested in.";
     }
     if (name === "retirement" && state.country === "US") {
       var inp = engineInput(), missing = null;
@@ -416,6 +421,7 @@
     if (t.dataset.entry) state.entries[t.dataset.entry] = t.value;
     if (t.dataset.list) state.entries[t.dataset.list][+t.dataset.i].balance = t.value;
     if (t.dataset.contrib) state.entries.usAccounts[+t.dataset.contrib].contributions = t.value;
+    if (t.dataset.fundpct) state.entries.ukPots[+t.dataset.fundpct].ownPct = t.value;
     if (t.dataset.price) {
       state.prices[t.dataset.price] = t.value; state.prices.own = true;
       var r = ENGINE.compute(RULES, engineInput());
@@ -440,7 +446,9 @@
       state.entries[t.dataset.open][+t.dataset.i].open = t.value; save(); render(true);
     } else if (t.dataset.roth) {
       state.entries.usAccounts[+t.dataset.roth].roth = t.checked; save(); render(true);
-    } else if (t.dataset.contrib) {
+    } else if (t.dataset.fund) {
+      state.entries.ukPots[+t.dataset.fund].fund = t.value; save(); render(true);
+    } else if (t.dataset.contrib || t.dataset.fundpct) {
       save(); refreshSoon();
     } else if (t.id === "ukHasFinalSalary") {
       state.entries.ukHasFinalSalary = t.checked; save(); render(true);
@@ -467,7 +475,7 @@
     } else if (t.dataset.cancel) {
       pending = null; render(true);
     } else if (t.dataset.add) {
-      state.entries[t.dataset.add].push({ balance: "", open: "", roth: false, contributions: "" }); save(); render(true);
+      state.entries[t.dataset.add].push({ balance: "", open: "", roth: false, contributions: "", fund: "", ownPct: "" }); save(); render(true);
     } else if (t.dataset.remove) {
       state.entries[t.dataset.remove].splice(+t.dataset.i, 1); save(); render(true);
     } else if (t.id === "resetprices") {

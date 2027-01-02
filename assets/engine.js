@@ -85,7 +85,7 @@
     if (num(e.optionsGain)) add("stockOptions", "Usable stock options", 0, "Nothing until they are used");
 
     // ----- retirement accounts -----
-    function account(ruleId, label, balance, contributions) {
+    function account(ruleId, label, balance, contributions, pot) {
       var o = option(ruleId, c(ruleId)), amount, why;
       if (o.contributionsOnly) {
         amount = Math.min(balance, num(contributions));
@@ -96,6 +96,11 @@
         if (o.takeOff.indexOf("penalty") >= 0) { off += num(e.penaltyPct); parts.push(num(e.penaltyPct) + "% penalty"); }
         amount = balance * Math.max(0, 100 - off) / 100;
         why = "Balance minus " + parts.join(" and ");
+      } else if (o.byFundType) {
+        var ft = RULES.ukFundTypes.filter(function (f) { return f.id === ((pot && pot.fund) || ""); })[0] || RULES.ukFundTypes[0];
+        var fp = ft.own ? Math.min(100, num(pot.ownPct)) : ft.percent;
+        amount = balance * fp / 100;
+        why = fp + "% of the pot" + (ft.own ? ", your own figure" : ft.id ? ", " + ft.label.toLowerCase() : "");
       } else if (o.ownPercent) {
         var typed = e[o.ownPercent];
         var pct = typed == null || String(typed).trim() === "" ? o.defaultPercent : Math.min(100, num(typed));
@@ -116,7 +121,7 @@
     (e.ukPots || []).forEach(function (a, i) {
       if (!num(a.balance)) return;
       var n = (e.ukPots.length > 1 ? " " + (i + 1) : "");
-      account(a.open ? "ukPotOpen" : "ukPotLocked", "Pension pot" + n, num(a.balance));
+      account(a.open ? "ukPotOpen" : "ukPotLocked", "Pension pot" + n, num(a.balance), null, a);
     });
     if (num(e.ukFinalSalary) || e.ukHasFinalSalary) add("ukFinalSalary", "Final salary pension", 0, "Nothing until it is paid");
 

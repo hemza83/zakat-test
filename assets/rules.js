@@ -19,13 +19,15 @@
 //   start      the starting choice: one option id, or { byCountry: {US, UK}, bySchool: {...} }.
 //              A chosen school wins over the country. The country follows the main national
 //              body (US: AMJA and the Fiqh Council. UK: NZF).
+//   byFundType on an option: the percentage comes from ukFundTypes below, by what the pot holds
+//              (NZF's pension table; 25% when the visitor does not know).
 //   footnote   on a rule: a short note shown under its switch.
 //   basis      on a rule: a note for whoever maintains this file. Not shown to visitors.
 //
 // Nothing in this file is a ruling.
 (function (root) {
   var RULES = {
-    "version": "2027-01-02",
+    "version": "2027-01-02b",
     "label": "Based on scholarly opinions",
     "numbers": {
       "lunarRate": 0.025,
@@ -436,10 +438,11 @@
         "options": [
           {
             "id": "p25",
-            "label": "25% of the pot",
+            "label": "A share of the pot",
             "heldBy": "NZF",
             "link": "https://nzf.org.uk/knowledge/pensions/",
-            "percent": 25
+            "byFundType": true,
+            "note": "25%, or the figure for what the pot holds"
           },
           {
             "id": "nothing",
@@ -465,10 +468,11 @@
         "options": [
           {
             "id": "p25",
-            "label": "25% of the pot",
+            "label": "A share of the pot",
             "heldBy": "NZF",
             "link": "https://nzf.org.uk/knowledge/pensions/",
-            "percent": 25
+            "byFundType": true,
+            "note": "25%, or the figure for what the pot holds"
           },
           {
             "id": "full",
@@ -700,7 +704,44 @@
         "start": "lunar",
         "sources": []
       }
-    }
+    },
+    "ukFundTypes": [
+      {
+        "id": "",
+        "label": "I do not know",
+        "percent": 25
+      },
+      {
+        "id": "shares",
+        "label": "Shares",
+        "percent": 27
+      },
+      {
+        "id": "shariah",
+        "label": "Shariah fund",
+        "percent": 26
+      },
+      {
+        "id": "mixed",
+        "label": "Mixed: shares and bonds",
+        "percent": 50
+      },
+      {
+        "id": "property",
+        "label": "Property",
+        "percent": 15
+      },
+      {
+        "id": "bonds",
+        "label": "Bonds, gilts, fixed interest",
+        "percent": 100
+      },
+      {
+        "id": "own",
+        "label": "I know my own percentage",
+        "own": true
+      }
+    ]
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = RULES;

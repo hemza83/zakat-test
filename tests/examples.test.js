@@ -237,3 +237,19 @@ test("every rule has a starting choice that exists, and every option of a disput
     }
   }
 });
+
+test("example 18: UK pension pot by what it holds (NZF table), 25% when not known", () => {
+  const make = (pot) => ({ country: "UK", school: "none", prices: UK, entries: { cash: 12000, ukPots: [{ balance: 80000, open: false, ...pot }] } });
+  assert.equal(zakat(make({})), 800.0); // 25%
+  assert.equal(zakat(make({ fund: "shares" })), 840.0); // 27%
+  assert.equal(zakat(make({ fund: "shariah" })), 820.0); // 26%
+  assert.equal(zakat(make({ fund: "mixed" })), 1300.0); // 50%
+  assert.equal(zakat(make({ fund: "property" })), 600.0); // 15%
+  assert.equal(zakat(make({ fund: "bonds" })), 2300.0); // 100%
+  assert.equal(zakat(make({ fund: "own", ownPct: 40 })), 1100.0);
+  assert.equal(zakat(make({ fund: "mixed", open: true })), 1300.0); // same once the pot can be accessed
+  assert.equal(flipped(make({ fund: "mixed" }), "ukPotLocked", "nothing"), 300.0);
+  // two pots, each with its own fund type
+  const two = make({}); two.entries.ukPots = [{ balance: 80000, open: false, fund: "mixed" }, { balance: 20000, open: false }];
+  assert.equal(zakat(two), 1425.0); // 12,000 + 40,000 + 5,000
+});
