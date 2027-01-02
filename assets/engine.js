@@ -13,8 +13,8 @@
   function startChoice(RULES, ruleId, school, country) {
     var s = RULES.rules[ruleId].start;
     if (typeof s === "string") return s;
-    if (s.byCountry) return s.byCountry[country] || s.byCountry.US;
-    return s[school] || s.none;
+    if (s.bySchool && s.bySchool[school]) return s.bySchool[school]; // a chosen school wins
+    return s.byCountry[country] || s.byCountry.US;
   }
   // The choice in force: the visitor's own, or the starting choice.
   function choiceOf(RULES, input, ruleId) {
@@ -66,29 +66,23 @@
       if (o.percent != null) return o.percent;
       return Math.min(100, num(e.sharesOwnPct)); // "own": the visitor's own percentage
     }
+    function longTermWhy(choiceId, pct) {
+      return option("longTermShares", choiceId).dividendsOnly ? "Dividends only. They are in your cash" : pct + "% of market value";
+    }
     if (num(e.sharesLong)) {
       var lp = longTermPercent(c("longTermShares"));
-      add("longTermShares", "Long-term shares and funds", num(e.sharesLong) * lp / 100, lp + "% of market value");
+      add("longTermShares", "Long-term shares and funds", num(e.sharesLong) * lp / 100, longTermWhy(c("longTermShares"), lp));
     }
     if (num(e.sharesTrading)) add("tradingShares", "Shares bought to trade", num(e.sharesTrading), "Full market value");
 
     // ----- employer shares -----
     if (num(e.empVested)) {
-      var vo = option("vestedShares", c("vestedShares")), vp;
-      if (vo.percent != null) vp = vo.percent;
-      else if (vo.followLongTermShares) vp = longTermPercent(c("longTermShares"));
-      else vp = longTermPercent(startChoice(RULES, "longTermShares", input.school || "none", input.country || "US"));
-      add("vestedShares", "Vested employer shares", num(e.empVested) * vp / 100, vp + "% of market value");
+      var vp = longTermPercent(c("longTermShares")); // counted like long-term shares
+      add("vestedShares", "Vested employer shares", num(e.empVested) * vp / 100, longTermWhy(c("longTermShares"), vp));
     }
     if (num(e.empUnvested)) add("unvestedShares", "Unvested employer shares", 0, "Nothing until they vest");
-    if (num(e.sharePlanCash)) {
-      var sp = option("sharePlanCash", c("sharePlanCash")).percent;
-      add("sharePlanCash", "Share purchase plan money", num(e.sharePlanCash) * sp / 100, sp ? "Counted as cash" : "Nothing until shares are bought");
-    }
-    if (num(e.optionsGain)) {
-      var op = option("stockOptions", c("stockOptions")).percent;
-      add("stockOptions", "Usable stock options, the gain", num(e.optionsGain) * op / 100, op ? "Gain counted" : "Nothing until used");
-    }
+    if (num(e.sharePlanCash)) add("sharePlanCash", "Share purchase plan money", num(e.sharePlanCash), "Counted as cash");
+    if (num(e.optionsGain)) add("stockOptions", "Usable stock options", 0, "Nothing until they are used");
 
     // ----- retirement accounts -----
     function account(ruleId, label, balance, contributions) {
@@ -102,6 +96,11 @@
         if (o.takeOff.indexOf("penalty") >= 0) { off += num(e.penaltyPct); parts.push(num(e.penaltyPct) + "% penalty"); }
         amount = balance * Math.max(0, 100 - off) / 100;
         why = "Balance minus " + parts.join(" and ");
+      } else if (o.ownPercent) {
+        var typed = e[o.ownPercent];
+        var pct = typed == null || String(typed).trim() === "" ? o.defaultPercent : Math.min(100, num(typed));
+        amount = balance * pct / 100;
+        why = pct + "% of the balance, the zakatable share";
       } else {
         amount = balance * o.percent / 100;
         why = o.percent === 0 ? o.label : o.percent + "% of " + (ruleId.indexOf("uk") === 0 ? "the pot" : "the balance");
@@ -134,12 +133,11 @@
     }
 
     (e.loans || []).forEach(function (loan) {
-      var cap12 = num(loan.capital12), month = num(loan.monthPayment), bal = num(loan.balance);
-      if (!cap12 && !month && !bal) return;
+      var cap12 = num(loan.capital12), month = num(loan.monthPayment);
+      if (!cap12 && !month) return;
       var how = c("longTermDebt"), amt = 0, why = "";
       if (how === "twelveMonths") { amt = cap12; why = "Capital due in the next 12 months"; }
       else if (how === "oneMonth") { amt = month; why = "One month\u2019s payment"; }
-      else if (how === "fullBalance") { amt = bal; why = "Full balance"; }
       else { why = "Nothing taken off"; }
       add("longTermDebt", loan.label || "Loan", amt, why, -1);
     });
@@ -148,8 +146,9 @@
     lines.forEach(function (l) { net += l.amount; });
     net = round2(Math.max(0, net));
 
-    var goldNisab = round2(N.goldNisabGrams * gold);
-    var silverNisab = round2(N.silverNisabGrams * silver);
+    var grams = N.nisabGrams[input.country] || N.nisabGrams.US;
+    var goldNisab = round2(grams.gold * gold);
+    var silverNisab = round2(grams.silver * silver);
     var nisabChoice = c("nisab");
     var nisab = nisabChoice === "silver" ? silverNisab : goldNisab;
     var yearChoice = c("year");
@@ -159,7 +158,7 @@
     var zakat = above ? round2(net * rate) : 0;
 
     return {
-      lines: lines, counted: net, goldNisab: goldNisab, silverNisab: silverNisab,
+      lines: lines, counted: net, nisabGrams: grams, goldNisab: goldNisab, silverNisab: silverNisab,
       nisabChoice: nisabChoice, nisab: nisab, yearChoice: yearChoice, rate: rate,
       aboveNisab: above, pricesOk: pricesOk, zakat: zakat
     };
