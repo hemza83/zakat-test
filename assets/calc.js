@@ -109,6 +109,7 @@
       '<div class="money unit"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-entry="' + id + '" data-rerender="1" value="' + esc(state.entries[id]) + '"><span>%</span></div>' +
       (hint ? '<div class="hint">' + esc(hint) + '</div>' : '') + '</div>';
   }
+  var askRestart = false; // "Start again" on the result page, waiting for a yes
   var pending = null; // an out-of-school opinion waiting for the visitor to confirm
   function outside(opt) {
     return !!(opt.schools && state.school !== "none" && opt.schools.indexOf(state.school) < 0);
@@ -353,14 +354,17 @@
       show.forEach(function (id) { h += switchGroup(id); });
       if (ENGINE.num(e.owedDoubtful)) h += '<p class="help">Doubtful money owed to you (' + money(ENGINE.num(e.owedDoubtful)) + ') is left out. Pay zakat on it when it is received.</p>';
 
-      h += '<div class="nav"><button type="button" class="btn outline" id="back" style="flex:1">Change my figures</button></div>';
+      h += '<div class="nav"><button type="button" class="btn outline" id="back" style="flex:1">Change my figures</button>' +
+        '<button type="button" class="btn outline plain" id="restart" style="flex:1">Start again</button></div>';
+      if (askRestart) h += '<div class="confirm" role="alert" id="restartask"><p>This removes all your figures from this device. Start again?</p>' +
+        '<div class="nav"><button type="button" class="btn outline" id="restartno" style="flex:1">Cancel</button><button type="button" class="btn" id="restartyes">Yes, start again</button></div></div>';
       return h;
     }
   };
 
   // ---------- behaviour ----------
   function render(keepScroll) {
-    if (!keepScroll) pending = null;
+    if (!keepScroll) { pending = null; askRestart = false; }
     document.getElementById("pill").textContent = state.country === "UK" ? "United Kingdom" : state.country === "US" ? "United States" : "US and UK";
     app.innerHTML = screens[STEPS[state.step]]();
     if (!keepScroll) window.scrollTo(0, 0);
@@ -478,6 +482,14 @@
       state.entries[t.dataset.add].push({ balance: "", open: "", roth: false, contributions: "", fund: "", ownPct: "" }); save(); render(true);
     } else if (t.dataset.remove) {
       state.entries[t.dataset.remove].splice(+t.dataset.i, 1); save(); render(true);
+    } else if (t.id === "restart") {
+      askRestart = true; render(true);
+      var box = document.getElementById("restartask"); if (box && box.scrollIntoView) box.scrollIntoView({ block: "nearest" });
+    } else if (t.id === "restartno") {
+      askRestart = false; render(true);
+    } else if (t.id === "restartyes") {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      state = blank(); applyFilePrices(); render();
     } else if (t.id === "resetprices") {
       state.prices.own = false; applyFilePrices(); save(); render(true);
     }

@@ -49,3 +49,6 @@ input[type=text]{width:100%;height:48px;border:1px solid var(--field);border-rad
 .choice .amt{flex:none}
 details.src summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
 details.src ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:22px}
+
+/* "Start again": a quieter outline than "Change my figures" */
+.btn.outline.plain{border-color:#C9CED8;color:#14213D}
