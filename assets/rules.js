@@ -16,6 +16,7 @@
 //   noNamedScholar  on an option: true when no named scholar was found for it. Not shown to visitors.
 //                   It is a note for the reviewing scholar, who should confirm or remove that option.
 //   schools    on an option: the schools that hold it. Other schools see "Outside your school".
+//   footnote   on a rule: a short note shown under its switch.
 //   percent    on an option: the share of the value that is counted under that opinion.
 //   sources    links shown to the visitor
 //
@@ -111,7 +112,9 @@
           { id: "now", heldBy: "IIFA", link: "https://iifa-aifi.org/en/32192.html",
             label: "Count it now" },
           { id: "onReceipt", heldBy: "Hanafi school", link: "https://seekersguidance.org/answers/hanafi-fiqh/which-debts-affect-zakat-for-both-debtor-and-creditor/",
-            label: "Count it when received", note: "Then pay for the past years when it arrives" }
+            label: "Count it when received", note: "Then pay for the past years when it arrives" },
+          { id: "oneYear", heldBy: "Maliki school", link: "https://fiqh.islamonline.net/en/zakah-on-debts",
+            label: "One year only, when received", note: "For loans you gave. Pay one year\u2019s zakat when the money arrives" }
         ],
         start: "now",
         sources: [
@@ -301,6 +304,33 @@
         ]
       },
 
+      // Roth accounts before 59\u00bd get the same opinions as other accounts, plus contributions only.
+      usRothLocked: {
+        title: "Roth IRA or Roth 401(k), under age 59\u00bd",
+        question: "How much of a Roth account is counted before age 59\u00bd?",
+        disputed: true,
+        status: "pending",
+        signedBy: "",
+        options: [
+          { id: "share", heldBy: "Fiqh Council", link: "https://fiqhcouncil.org/zakah-on-retirement-funds/",
+            label: "30% of the balance", percent: 30, note: "No tax or penalty taken off" },
+          { id: "nothing", heldBy: "Joe Bradford", link: "https://blog.launchgood.com/posts/do-i-owe-zakat-on-my-401k",
+            label: "Nothing until it can be withdrawn freely", percent: 0 },
+          { id: "minusTaxPenalty", heldBy: "AMJA, Fiqh Council", link: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan",
+            label: "Balance minus tax and penalty", takeOff: ["tax", "penalty"] },
+          { id: "full", heldBy: "Older Fiqh Council answer", link: "https://fiqhcouncil.org/wp-content/uploads/2022/11/FCNA-Fatwas-Compiled-November-2022.doc.pdf",
+            label: "Full balance", percent: 100 },
+          { id: "contributions", heldBy: "Joe Bradford, Zakat Foundation of America", link: "https://joebradford.net/zakat-on-assets-a-quick-review/",
+            label: "Your contributions only", note: "The money you paid in. Gains are not counted before 59\u00bd", contributionsOnly: true }
+        ],
+        start: "share",
+        sources: [
+          { name: "FCNA", url: "https://fiqhcouncil.org/zakah-on-retirement-funds/" },
+          { name: "Joe Bradford via LaunchGood", url: "https://blog.launchgood.com/posts/do-i-owe-zakat-on-my-401k" },
+          { name: "AMJA", url: "https://amjaonline.org/fatwa/en/23284/zakat-and-the-401k-retirement-plan" }
+        ]
+      },
+
       usRetirementOpen: {
         title: "US 401(k) or IRA at age 59\u00bd or older",
         question: "How much of a 401(k) or IRA is counted once you can withdraw without penalty?",
@@ -340,6 +370,7 @@
           { id: "full", noNamedScholar: true,
             label: "Full pot", percent: 100 }
         ],
+        footnote: "NZF, Islamic Relief UK and others say this zakat is owed each year, but you may keep a record and pay it when you can access the pot.",
         start: "p25",
         sources: [
           { name: "NZF", url: "https://nzf.org.uk/zakat-on-pension" },

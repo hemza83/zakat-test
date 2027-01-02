@@ -37,7 +37,7 @@
           var v = s.entries && s.entries[k];
           if (v == null) return;
           if (Array.isArray(b.entries[k])) {
-            if (Array.isArray(v) && v.length) b.entries[k] = v.slice(0, 5).map(function (a) { return { balance: String((a && a.balance) || ""), open: a && (a.open === "yes" || a.open === "no") ? a.open : "" }; });
+            if (Array.isArray(v) && v.length) b.entries[k] = v.slice(0, 5).map(function (a) { return { balance: String((a && a.balance) || ""), open: a && (a.open === "yes" || a.open === "no") ? a.open : "", roth: !!(a && a.roth), contributions: String((a && a.contributions) || "") }; });
           } else if (typeof b.entries[k] === "boolean") b.entries[k] = !!v;
           else b.entries[k] = String(v);
         });
@@ -79,7 +79,7 @@
         crypto: e.crypto, owedReliable: e.owedReliable, owedDoubtful: e.owedDoubtful, bills: e.bills,
         sharesLong: e.sharesLong, sharesOwnPct: e.sharesOwnPct, sharesTrading: e.sharesTrading,
         empVested: e.empVested, empUnvested: e.empUnvested, sharePlanCash: e.sharePlanCash, optionsGain: e.optionsGain,
-        usAccounts: state.country === "US" ? e.usAccounts.map(function (a) { return { balance: a.balance, open: a.open === "yes" }; }) : [],
+        usAccounts: state.country === "US" ? e.usAccounts.map(function (a) { return { balance: a.balance, open: a.open === "yes", roth: !!a.roth, contributions: a.contributions }; }) : [],
         taxPct: e.taxPct, penaltyPct: e.penaltyPct,
         ukPots: state.country === "UK" ? e.ukPots.map(function (a) { return { balance: a.balance, open: a.open === "yes" }; }) : [],
         ukHasFinalSalary: state.country === "UK" && e.ukHasFinalSalary,
@@ -153,6 +153,7 @@
       if (chosen.takeOff.indexOf("penalty") >= 0) h += percentField("penaltyPct", "Penalty");
       h += '</div>';
     }
+    if (rule.footnote) h += '<p class="src">' + esc(rule.footnote) + '</p>';
     return h + sources(rule) + '</div>';
   }
   function accountList(key, word) {
@@ -167,6 +168,10 @@
         '<div class="two">' + ["no", "yes"].map(function (v) {
           return '<label class="choice' + (a.open === v ? " on" : "") + '"><input type="radio" name="' + key + "-open-" + i + '" data-open="' + key + '" data-i="' + i + '" value="' + v + '"' + (a.open === v ? " checked" : "") + '><span><b>' + (v === "no" ? "No" : "Yes") + '</b></span></label>';
         }).join("") + '</div></div>' +
+        (key === "usAccounts" ? '<label class="choice' + (a.roth ? " on" : "") + '"><input type="checkbox" data-roth="' + i + '"' + (a.roth ? " checked" : "") + '><span><b>This is a Roth account</b><small>Roth IRA or Roth 401(k).</small></span></label>' +
+          (a.roth && a.open !== "yes" ? '<div class="field"><label for="contrib' + i + '">Total contributions you have paid in</label><div class="money"><span>' + sym() + '</span>' +
+          '<input type="text" inputmode="decimal" autocomplete="off" id="contrib' + i + '" data-contrib="' + i + '" value="' + esc(a.contributions || "") + '"></div>' +
+          '<div class="hint">Only used if you choose \u201cYour contributions only\u201d.</div></div>' : '') : '') +
         (many ? '<button type="button" class="linkbtn" data-remove="' + key + '" data-i="' + i + '">Remove this one</button>' : '') + '</div>';
     });
     if (state.entries[key].length < 5) h += '<button type="button" class="linkbtn" data-add="' + key + '">Add another ' + word.toLowerCase() + '</button>';
@@ -281,8 +286,9 @@
         h += '<label class="choice' + (e.ukHasFinalSalary ? " on" : "") + '"><input type="checkbox" id="ukHasFinalSalary"' + (e.ukHasFinalSalary ? " checked" : "") + '><span><b>I also have a final salary pension</b><small>Nothing is due on it until it is paid.</small></span></label>';
       } else {
         h = head("Retirement accounts", "401(k), 403(b), traditional IRA and Roth IRA.") + accountList("usAccounts", "Account");
-        var openU = e.usAccounts.some(function (a) { return a.open === "yes"; }), lockedU = e.usAccounts.some(function (a) { return a.open !== "yes"; });
+        var openU = e.usAccounts.some(function (a) { return a.open === "yes"; }), lockedU = e.usAccounts.some(function (a) { return a.open !== "yes" && !a.roth; });
         if (lockedU) h += switchGroup("usRetirementLocked");
+        if (e.usAccounts.some(function (a) { return a.open !== "yes" && a.roth; })) h += switchGroup("usRothLocked");
         if (openU) h += switchGroup("usRetirementOpen");
       }
       return h + nav();
@@ -329,7 +335,8 @@
       if (n(e.empVested)) show.push("vestedShares");
       if (n(e.sharePlanCash)) show.push("sharePlanCash");
       if (n(e.optionsGain)) show.push("stockOptions");
-      if (e.usAccounts.some(function (a) { return n(a.balance) && !a.open; })) show.push("usRetirementLocked");
+      if (e.usAccounts.some(function (a) { return n(a.balance) && !a.open && !a.roth; })) show.push("usRetirementLocked");
+      if (e.usAccounts.some(function (a) { return n(a.balance) && !a.open && a.roth; })) show.push("usRothLocked");
       if (e.usAccounts.some(function (a) { return n(a.balance) && a.open; })) show.push("usRetirementOpen");
       if (e.ukPots.some(function (a) { return n(a.balance) && !a.open; })) show.push("ukPotLocked");
       if (e.ukPots.some(function (a) { return n(a.balance) && a.open; })) show.push("ukPotOpen");
@@ -400,6 +407,7 @@
     var t = ev.target;
     if (t.dataset.entry) state.entries[t.dataset.entry] = t.value;
     if (t.dataset.list) state.entries[t.dataset.list][+t.dataset.i].balance = t.value;
+    if (t.dataset.contrib) state.entries.usAccounts[+t.dataset.contrib].contributions = t.value;
     if (t.dataset.price) {
       state.prices[t.dataset.price] = t.value; state.prices.own = true;
       var r = ENGINE.compute(RULES, engineInput());
@@ -422,6 +430,10 @@
       state.school = t.value; save();
     } else if (t.dataset.open) {
       state.entries[t.dataset.open][+t.dataset.i].open = t.value; save(); render(true);
+    } else if (t.dataset.roth) {
+      state.entries.usAccounts[+t.dataset.roth].roth = t.checked; save(); render(true);
+    } else if (t.dataset.contrib) {
+      save(); refreshSoon();
     } else if (t.id === "ukHasFinalSalary") {
       state.entries.ukHasFinalSalary = t.checked; save(); render(true);
     } else if (t.dataset.list) {
@@ -447,7 +459,7 @@
     } else if (t.dataset.cancel) {
       pending = null; render(true);
     } else if (t.dataset.add) {
-      state.entries[t.dataset.add].push({ balance: "", open: "" }); save(); render(true);
+      state.entries[t.dataset.add].push({ balance: "", open: "", roth: false, contributions: "" }); save(); render(true);
     } else if (t.dataset.remove) {
       state.entries[t.dataset.remove].splice(+t.dataset.i, 1); save(); render(true);
     } else if (t.id === "resetprices") {

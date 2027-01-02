@@ -201,3 +201,29 @@ test("every rule has a starting choice that exists, and every disputed rule has 
     if (rule.disputed) assert.ok(rule.sources.length > 0 && rule.sources.every((x) => /^https:\/\//.test(x.url)), id + " sources");
   }
 });
+
+// ---------------- Added opinions (approved 2 January 2027) ----------------
+
+test("example 14: Roth IRA before 59½, contributions only", () => {
+  const input = {
+    country: "US", school: "none", prices: US,
+    entries: { cash: 15000, usAccounts: [{ balance: 100000, open: false, roth: true, contributions: 60000 }] }
+  };
+  assert.equal(compute(RULES, input).zakat, 1125.0); // starting choice, 30% of the balance
+  assert.equal(flipped(input, "usRothLocked", "contributions"), 1875.0); // 15,000 + 60,000
+  assert.equal(flipped(input, "usRothLocked", "nothing"), 375.0);
+  assert.equal(flipped(input, "usRothLocked", "full"), 2875.0);
+  // a non-Roth account is untouched by the Roth switch
+  const plain = { ...input, entries: { cash: 15000, usAccounts: [{ balance: 100000, open: false }] }, choices: { usRothLocked: "contributions" } };
+  assert.equal(compute(RULES, plain).zakat, 1125.0);
+  // contributions can never count for more than the balance
+  const over = { ...input, entries: { cash: 15000, usAccounts: [{ balance: 100000, open: false, roth: true, contributions: 250000 }] }, choices: { usRothLocked: "contributions" } };
+  assert.equal(compute(RULES, over).zakat, 2875.0);
+});
+
+test("example 15: reliable money owed, Maliki one year on receipt", () => {
+  const input = { country: "US", school: "none", prices: US, entries: { cash: 20000, owedReliable: 5000 } };
+  assert.equal(compute(RULES, input).zakat, 625.0); // counted now
+  assert.equal(flipped(input, "owedReliable", "oneYear"), 500.0); // nothing now, one year's zakat on receipt
+  assert.equal(flipped(input, "owedReliable", "onReceipt"), 500.0);
+});

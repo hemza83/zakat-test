@@ -91,9 +91,12 @@
     }
 
     // ----- retirement accounts -----
-    function account(ruleId, label, balance) {
+    function account(ruleId, label, balance, contributions) {
       var o = option(ruleId, c(ruleId)), amount, why;
-      if (o.takeOff) {
+      if (o.contributionsOnly) {
+        amount = Math.min(balance, num(contributions));
+        why = "Your contributions only";
+      } else if (o.takeOff) {
         var off = 0, parts = [];
         if (o.takeOff.indexOf("tax") >= 0) { off += num(e.taxPct); parts.push(num(e.taxPct) + "% tax"); }
         if (o.takeOff.indexOf("penalty") >= 0) { off += num(e.penaltyPct); parts.push(num(e.penaltyPct) + "% penalty"); }
@@ -108,7 +111,8 @@
     (e.usAccounts || []).forEach(function (a, i) {
       if (!num(a.balance)) return;
       var n = (e.usAccounts.length > 1 ? " " + (i + 1) : "");
-      account(a.open ? "usRetirementOpen" : "usRetirementLocked", "401(k) or IRA" + n, num(a.balance));
+      if (a.roth && !a.open) account("usRothLocked", "Roth account" + n, num(a.balance), a.contributions);
+      else account(a.open ? "usRetirementOpen" : "usRetirementLocked", (a.roth ? "Roth account" : "401(k) or IRA") + n, num(a.balance));
     });
     (e.ukPots || []).forEach(function (a, i) {
       if (!num(a.balance)) return;
@@ -118,8 +122,9 @@
     if (num(e.ukFinalSalary) || e.ukHasFinalSalary) add("ukFinalSalary", "Final salary pension", 0, "Nothing until it is paid");
 
     if (num(e.owedReliable)) {
-      var now = c("owedReliable") === "now";
-      add("owedReliable", "Reliable money owed to you", now ? num(e.owedReliable) : 0, now ? "Counted now" : "Counted when received");
+      var owedHow = c("owedReliable"), now = owedHow === "now";
+      add("owedReliable", "Reliable money owed to you", now ? num(e.owedReliable) : 0,
+        now ? "Counted now" : owedHow === "oneYear" ? "One year\u2019s zakat when it is received" : "Counted when received");
     }
     if (num(e.owedDoubtful)) add("owedDoubtful", "Doubtful money owed to you", 0, "Left out. Pay when it is received");
 
